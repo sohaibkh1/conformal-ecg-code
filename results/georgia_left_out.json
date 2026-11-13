@@ -1,0 +1,163 @@
+{
+ "short": 52,
+ "excluded": [
+  {
+   "record": "georgia/g5/E04603",
+   "invalid_per_lead": [
+    16,
+    17,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "record": "georgia/g7/E06072",
+   "invalid_per_lead": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    6,
+    8,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "record": "georgia/g7/E06909",
+   "invalid_per_lead": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    8,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "record": "georgia/g8/E07675",
+   "invalid_per_lead": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    7,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "record": "georgia/g8/E07941",
+   "invalid_per_lead": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2
+   ]
+  },
+  {
+   "record": "georgia/g9/E08321",
+   "invalid_per_lead": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    4
+   ]
+  }
+ ],
+ "flat": [
+  {
+   "record": "georgia/g1/E00145",
+   "leads": [
+    "V4"
+   ]
+  },
+  {
+   "record": "georgia/g1/E00281",
+   "leads": [
+    "V3"
+   ]
+  },
+  {
+   "record": "georgia/g1/E00282",
+   "leads": [
+    "V3"
+   ]
+  },
+  {
+   "record": "georgia/g1/E00361",
+   "leads": [
+    "V3"
+   ]
+  },
+  {
+   "record": "georgia/g2/E01825",
+   "leads": [
+    "V2"
+   ]
+  },
+  {
+   "record": "georgia/g7/E06095",
+   "leads": [
+    "V3"
+   ]
+  },
+  {
+   "record": "georgia/g7/E06168",
+   "leads": [
+    "V5"
+   ]
+  },
+  {
+   "record": "georgia/g7/E06540",
+   "leads": [
+    "V6"
+   ]
+  },
+  {
+   "record": "georgia/g8/E07717",
+   "leads": [
+    "V2"
+   ]
+  }
+ ]
+}

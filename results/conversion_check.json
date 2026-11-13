@@ -1,0 +1,336 @@
+{
+ "pass": false,
+ "changed_ok": false,
+ "coverage_ok": true,
+ "changed": [
+  {
+   "statement": "ILMI",
+   "kept_pairs": 4302,
+   "changed": 43,
+   "rate": 0.0099953509995351,
+   "ok": true
+  },
+  {
+   "statement": "LAO/LAE",
+   "kept_pairs": 4302,
+   "changed": 78,
+   "rate": 0.01813110181311018,
+   "ok": false
+  },
+  {
+   "statement": "AMI",
+   "kept_pairs": 4302,
+   "changed": 38,
+   "rate": 0.008833100883310088,
+   "ok": true
+  },
+  {
+   "statement": "ALMI",
+   "kept_pairs": 4302,
+   "changed": 12,
+   "rate": 0.002789400278940028,
+   "ok": true
+  },
+  {
+   "statement": "ISCIN",
+   "kept_pairs": 4302,
+   "changed": 50,
+   "rate": 0.011622501162250116,
+   "ok": false
+  },
+  {
+   "statement": "INJAS",
+   "kept_pairs": 4302,
+   "changed": 31,
+   "rate": 0.007205950720595072,
+   "ok": true
+  },
+  {
+   "statement": "LMI",
+   "kept_pairs": 4302,
+   "changed": 41,
+   "rate": 0.009530450953045095,
+   "ok": true
+  },
+  {
+   "statement": "DIG",
+   "kept_pairs": 4302,
+   "changed": 37,
+   "rate": 0.008600650860065086,
+   "ok": true
+  },
+  {
+   "statement": "ISCIL",
+   "kept_pairs": 4302,
+   "changed": 53,
+   "rate": 0.012319851231985124,
+   "ok": false
+  },
+  {
+   "statement": "LPFB",
+   "kept_pairs": 4302,
+   "changed": 67,
+   "rate": 0.015574151557415155,
+   "ok": false
+  },
+  {
+   "statement": "ISCAS",
+   "kept_pairs": 4302,
+   "changed": 58,
+   "rate": 0.013482101348210134,
+   "ok": false
+  },
+  {
+   "statement": "INJAL",
+   "kept_pairs": 4302,
+   "changed": 32,
+   "rate": 0.007438400743840074,
+   "ok": true
+  },
+  {
+   "statement": "ISCLA",
+   "kept_pairs": 4302,
+   "changed": 47,
+   "rate": 0.01092515109251511,
+   "ok": false
+  },
+  {
+   "statement": "RVH",
+   "kept_pairs": 4302,
+   "changed": 24,
+   "rate": 0.005578800557880056,
+   "ok": true
+  },
+  {
+   "statement": "LNGQT",
+   "kept_pairs": 4302,
+   "changed": 62,
+   "rate": 0.014411901441190145,
+   "ok": false
+  },
+  {
+   "statement": "ANEUR",
+   "kept_pairs": 4302,
+   "changed": 27,
+   "rate": 0.006276150627615063,
+   "ok": true
+  },
+  {
+   "statement": "RAO/RAE",
+   "kept_pairs": 4302,
+   "changed": 38,
+   "rate": 0.008833100883310088,
+   "ok": true
+  },
+  {
+   "statement": "EL",
+   "kept_pairs": 4302,
+   "changed": 55,
+   "rate": 0.012784751278475127,
+   "ok": false
+  }
+ ],
+ "coverage": [
+  {
+   "statement": "LAO/LAE",
+   "positives": 84,
+   "coverage_100hz": 0.9166666666666666,
+   "coverage_500hz": 0.9047619047619048,
+   "net": -1,
+   "lost": 1,
+   "gained": 0
+  },
+  {
+   "statement": "ISCIN",
+   "positives": 42,
+   "coverage_100hz": 0.9285714285714286,
+   "coverage_500hz": 0.9285714285714286,
+   "net": 0,
+   "lost": 0,
+   "gained": 0
+  },
+  {
+   "statement": "LPFB",
+   "positives": 35,
+   "coverage_100hz": 1.0,
+   "coverage_500hz": 1.0,
+   "net": 0,
+   "lost": 0,
+   "gained": 0
+  },
+  {
+   "statement": "ISCLA",
+   "positives": 26,
+   "coverage_100hz": 1.0,
+   "coverage_500hz": 1.0,
+   "net": 0,
+   "lost": 0,
+   "gained": 0
+  },
+  {
+   "statement": "RVH",
+   "positives": 23,
+   "coverage_100hz": 0.9565217391304348,
+   "coverage_500hz": 0.9565217391304348,
+   "net": 0,
+   "lost": 0,
+   "gained": 0
+  },
+  {
+   "statement": "LNGQT",
+   "positives": 22,
+   "coverage_100hz": 1.0,
+   "coverage_500hz": 1.0,
+   "net": 0,
+   "lost": 0,
+   "gained": 0
+  }
+ ],
+ "macro_coverage_change": -0.001984126984126984,
+ "macro_coverage_change_exact": "-1/504",
+ "on_threshold": [
+  {
+   "statement": "LAO/LAE",
+   "side": "positive",
+   "row": 909,
+   "set_100hz": 3,
+   "set_500hz": 2,
+   "now_miss": true,
+   "ecg_id": 8251
+  },
+  {
+   "statement": "LAO/LAE",
+   "side": "negative",
+   "row": 1737,
+   "set_100hz": 3,
+   "set_500hz": 1,
+   "now_miss": false,
+   "ecg_id": 16687
+  },
+  {
+   "statement": "ISCIN",
+   "side": "positive",
+   "row": 1564,
+   "set_100hz": 3,
+   "set_500hz": 3,
+   "now_miss": false,
+   "ecg_id": 14830
+  },
+  {
+   "statement": "ISCIN",
+   "side": "negative",
+   "row": 1380,
+   "set_100hz": 3,
+   "set_500hz": 1,
+   "now_miss": false,
+   "ecg_id": 12926
+  },
+  {
+   "statement": "LPFB",
+   "side": "positive",
+   "row": 494,
+   "set_100hz": 3,
+   "set_500hz": 2,
+   "now_miss": true,
+   "ecg_id": 4105
+  },
+  {
+   "statement": "LPFB",
+   "side": "negative",
+   "row": 373,
+   "set_100hz": 3,
+   "set_500hz": 1,
+   "now_miss": false,
+   "ecg_id": 3155
+  },
+  {
+   "statement": "ISCLA",
+   "side": "positive",
+   "row": 1705,
+   "set_100hz": 3,
+   "set_500hz": 2,
+   "now_miss": true,
+   "ecg_id": 16262
+  },
+  {
+   "statement": "ISCLA",
+   "side": "negative",
+   "row": 728,
+   "set_100hz": 3,
+   "set_500hz": 3,
+   "now_miss": false,
+   "ecg_id": 6329
+  },
+  {
+   "statement": "RVH",
+   "side": "positive",
+   "row": 1679,
+   "set_100hz": 3,
+   "set_500hz": 3,
+   "now_miss": false,
+   "ecg_id": 15995
+  },
+  {
+   "statement": "RVH",
+   "side": "negative",
+   "row": 974,
+   "set_100hz": 3,
+   "set_500hz": 1,
+   "now_miss": false,
+   "ecg_id": 8863
+  },
+  {
+   "statement": "LNGQT",
+   "side": "positive",
+   "row": 748,
+   "set_100hz": 3,
+   "set_500hz": 3,
+   "now_miss": false,
+   "ecg_id": 6515
+  },
+  {
+   "statement": "LNGQT",
+   "side": "negative",
+   "row": 1515,
+   "set_100hz": 3,
+   "set_500hz": 3,
+   "now_miss": false,
+   "ecg_id": 14268
+  }
+ ],
+ "n_on_threshold_pos": 18,
+ "n_on_threshold_neg": 18,
+ "n_excluded_records": 0,
+ "auroc": [
+  {
+   "statement": "LAO/LAE",
+   "auroc_100hz": 0.8209444669074076,
+   "auroc_500hz": 0.8216778439273316
+  },
+  {
+   "statement": "ISCIN",
+   "auroc_100hz": 0.9435714948450795,
+   "auroc_500hz": 0.9423380252479219
+  },
+  {
+   "statement": "LPFB",
+   "auroc_100hz": 0.9285509736540664,
+   "auroc_500hz": 0.9262079558471311
+  },
+  {
+   "statement": "ISCLA",
+   "auroc_100hz": 0.8901358688592732,
+   "auroc_500hz": 0.8906727630131885
+  },
+  {
+   "statement": "RVH",
+   "auroc_100hz": 0.9723714953271028,
+   "auroc_500hz": 0.9730432242990654
+  },
+  {
+   "statement": "LNGQT",
+   "auroc_100hz": 0.8619887673542346,
+   "auroc_500hz": 0.8600895767953444
+  }
+ ]
+}
