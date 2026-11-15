@@ -1,8 +1,6 @@
 import argparse
 from pathlib import Path
 
-import torch
-
 from src import model, signals
 
 TEST_FOLD = 10
@@ -14,7 +12,7 @@ def main():
     parser.add_argument("--results", default="results")
     args = parser.parse_args()
     results = Path(args.results)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = model.gpu_device()
 
     # run once, after calibration
     cache = signals.load_cache(args.cache_dir)

@@ -3,7 +3,6 @@ import json
 from pathlib import Path
 
 import numpy as np
-import torch
 
 from src import georgia, model
 
@@ -14,7 +13,7 @@ def main():
     parser.add_argument("--results", default="results")
     args = parser.parse_args()
     results = Path(args.results)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = model.gpu_device()
 
     georgia.label_table(args.georgia_dir).to_csv(results / "georgia_labels.csv", index=False, lineterminator="\n")
     # run once, with the model and rules as fitted on PTB-XL

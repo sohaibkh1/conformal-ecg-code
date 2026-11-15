@@ -2,8 +2,6 @@ import argparse
 import json
 from pathlib import Path
 
-import torch
-
 from src import comparators, conformal, evaluate, model, signals
 
 CALIBRATION_FOLD = 9
@@ -15,7 +13,7 @@ def main():
     parser.add_argument("--results", default="results")
     args = parser.parse_args()
     results = Path(args.results)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = model.gpu_device()
 
     cache = signals.load_cache(args.cache_dir)
     net, mean, sd = model.load_model(results / "model.pt", device)

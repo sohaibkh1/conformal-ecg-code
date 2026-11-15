@@ -1,3 +1,5 @@
+import sys
+
 import numpy as np
 import torch
 import torch.nn as nn
@@ -136,6 +138,17 @@ def predict(net, x, batch=512):
         scores = torch.stack([torch.sigmoid(net(records[:, :, s:s + WINDOW])) for s in starts])
         out.append(scores.amax(dim=0).float().cpu())
     return torch.cat(out).numpy()
+
+
+def gpu_device(allow_cpu=None):
+    """The GPU; the CPU only when a script's --allow-cpu is set."""
+    # the saved fits and scores come from a GPU, and a CPU gives slightly different numbers
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    if allow_cpu:
+        return torch.device("cpu")
+    hint = "" if allow_cpu is None else ", or pass --allow-cpu for a short test"
+    sys.exit(f"no GPU found: submit the job script to the cluster{hint}")
 
 
 def load_model(path, device):

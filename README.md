@@ -57,7 +57,8 @@ The notebooks and scripts that only read saved scores need neither download.
 ## Run order
 
 Run every command from the repository root. Steps marked GPU need a GPU and the raw data; their outputs are
-already in `results/`. The others run on a laptop from `results/`.
+already in `results/`. The others run on a laptop from `results/`. A GPU step stops when no GPU is found;
+the training steps take `--allow-cpu` for a short test on the CPU.
 
 | Step | Command | Output |
 |---|---|---|

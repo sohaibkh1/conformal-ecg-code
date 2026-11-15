@@ -3,9 +3,8 @@ import json
 from pathlib import Path
 
 import numpy as np
-import torch
 
-from src import arms, signals, train
+from src import arms, model, signals, train
 
 SPLIT = 1
 SEEDS = (0, 1, 2, 3, 4, 5)
@@ -16,9 +15,10 @@ def main():
     parser.add_argument("--cache-dir", required=True)
     parser.add_argument("--run-dir", required=True)
     parser.add_argument("--results", default="results")
+    parser.add_argument("--allow-cpu", action="store_true", help="a short test on the CPU")
     args = parser.parse_args()
     folder = Path(args.results) / "arms"
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = model.gpu_device(args.allow_cpu)
     cache = signals.load_cache(args.cache_dir)
     ranking = json.loads((Path(args.results) / "arm_comparison.json").read_text())["ranking"]["ranking"]
     trials = json.loads((folder / "trials.json").read_text())["arm_searches"]

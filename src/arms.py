@@ -151,8 +151,9 @@ def main():
     parser.add_argument("--split", required=True, type=int, choices=sorted(SPLITS))
     parser.add_argument("--run-dir", required=True, help="checkpoints, so a stopped job can continue")
     parser.add_argument("--out", default="results/arms")
+    parser.add_argument("--allow-cpu", action="store_true", help="a short test on the CPU")
     args = parser.parse_args()
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = model.gpu_device(args.allow_cpu)
     oof, best, _ = run_study(signals.load_cache(args.cache_dir), args.arm, args.split, device,
                              Path(args.run_dir) / f"{args.arm}_S{args.split}")
     out = Path(args.out)

@@ -14,9 +14,8 @@ def record_path(root, ecg_id):
 
 
 def score_500hz(ptbxl500, ecg_id, s100, results, factor):
-    import torch
     from src import model
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = model.gpu_device()
     net, mean, sd = model.load_model(results / "model.pt", device)
     arrays, excluded = [], np.zeros(len(ecg_id), bool)
     for i, e in enumerate(ecg_id):
