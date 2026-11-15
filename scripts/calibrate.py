@@ -1,9 +1,10 @@
 import argparse
+import json
 from pathlib import Path
 
 import torch
 
-from src import comparators, conformal, model, signals
+from src import comparators, conformal, evaluate, model, signals
 
 CALIBRATION_FOLD = 9
 
@@ -31,6 +32,8 @@ def main():
     conformal.save_thresholds(layer, results / "layer.npz")
     conformal.save_thresholds(marginal, results / "marginal.npz")
     comparators.save_rule(rule, results / "probability_rule.npz")
+    report = evaluate.calibration_report(layer, marginal, rule, s, y)
+    (results / "calibration_report.json").write_text(json.dumps(report, indent=1))
 
     print("statement  positives   q_pos    q_neg   marginal q  band width")
     for j, name in enumerate(names):

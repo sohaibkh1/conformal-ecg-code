@@ -106,6 +106,31 @@ def mcc_threshold(scores, labels):
     return float(candidates[best_j])
 
 
+def mcc_ties(scores, labels, t):
+    """How many thresholds share the highest MCC, and whether MCC has a zero denominator at t."""
+    s = scores.astype(np.float64)
+    y = labels.astype(bool)
+    candidates = np.unique(s)
+    pos, neg = np.sort(s[y]), np.sort(s[~y])
+    true_pos = len(pos) - np.searchsorted(pos, candidates, "left")
+    false_pos = len(neg) - np.searchsorted(neg, candidates, "left")
+    values = [signed_squared_mcc(int(tp), int(fp), len(neg) - int(fp), len(pos) - int(tp))
+              for tp, fp in zip(true_pos, false_pos)]
+    j = int(np.searchsorted(candidates, t))
+    tp, fp = int(true_pos[j]), int(false_pos[j])
+    tn, fn = len(neg) - fp, len(pos) - tp
+    zero = (tp + fp) * (tp + fn) * (tn + fp) * (tn + fn) == 0
+    best = max(values)
+    return sum(v == best for v in values), bool(zero)
+
+
+def clip_counts(scores, labels):
+    """Scores the clip moves, per statement: low positives, high positives, low negatives, high negatives."""
+    s, y = np.asarray(scores, dtype=np.float64), np.asarray(labels).astype(bool)
+    low, high = s < CLIP_LOW, s > CLIP_HIGH
+    return (low & y).sum(axis=0), (high & y).sum(axis=0), (low & ~y).sum(axis=0), (high & ~y).sum(axis=0)
+
+
 def band_width(p, p_t, n_to_flag):
     """Smallest half width around p_t that flags at least n_to_flag records."""
     if n_to_flag == 0:
@@ -116,6 +141,14 @@ def band_width(p, p_t, n_to_flag):
     return float(candidates[int(np.searchsorted(n_inside, n_to_flag, "left"))])
 
 
+def band_counts(p, p_t, w):
+    """Records inside the band and records exactly on its edge."""
+    if w == -np.inf:
+        return 0, 0
+    distance = np.abs(p - p_t)
+    return int((distance <= w).sum()), int((distance == w).sum())
+
+
 @dataclass(frozen=True)
 class ProbabilityRule:
     statements: tuple
@@ -124,10 +157,21 @@ class ProbabilityRule:
     t_raw: np.ndarray
     p_t: np.ndarray
     w: np.ndarray
+    # counts reported beside the fit
+    n_layer_flagged: np.ndarray = None
+    n_flagged: np.ndarray = None
+    n_on_edge: np.ndarray = None
+    n_mcc_maximisers: np.ndarray = None
+    mcc_zero: np.ndarray = None
+    clip_low_pos: np.ndarray = None
+    clip_high_pos: np.ndarray = None
+    clip_low_neg: np.ndarray = None
+    clip_high_neg: np.ndarray = None
 
 
 def save_rule(rule, path):
-    np.savez(path, **{f.name: np.asarray(getattr(rule, f.name)) for f in dataclasses.fields(rule)})
+    np.savez(path, **{f.name: np.asarray(getattr(rule, f.name)) for f in dataclasses.fields(rule)
+                      if getattr(rule, f.name) is not None})
 
 
 def load_rule(path):
@@ -148,12 +192,21 @@ def probability_fit(scores, labels, statements, n_to_flag):
     m = s.shape[1]
     x = platt_logit(s)
     a, b, t_raw, p_t, w = (np.empty(m) for _ in range(5))
+    n_flagged, n_on_edge, n_maximisers = (np.empty(m, dtype=np.int64) for _ in range(3))
+    zero = np.empty(m, dtype=bool)
     for j in range(m):
         a[j], b[j] = platt_fit(x[:, j], y[:, j])
         t_raw[j] = mcc_threshold(s[:, j], y[:, j])
+        n_maximisers[j], zero[j] = mcc_ties(s[:, j], y[:, j], t_raw[j])
         p_t[j] = platt_map(a[j], b[j], t_raw[j])
-        w[j] = band_width(platt_map(a[j], b[j], s[:, j]), p_t[j], int(n_to_flag[j]))
-    return ProbabilityRule(statements=tuple(statements), a=a, b=b, t_raw=t_raw, p_t=p_t, w=w)
+        p = platt_map(a[j], b[j], s[:, j])
+        w[j] = band_width(p, p_t[j], int(n_to_flag[j]))
+        n_flagged[j], n_on_edge[j] = band_counts(p, p_t[j], w[j])
+    low_pos, high_pos, low_neg, high_neg = clip_counts(s, y)
+    return ProbabilityRule(statements=tuple(statements), a=a, b=b, t_raw=t_raw, p_t=p_t, w=w,
+                           n_layer_flagged=np.asarray(n_to_flag).astype(np.int64), n_flagged=n_flagged,
+                           n_on_edge=n_on_edge, n_mcc_maximisers=n_maximisers, mcc_zero=zero,
+                           clip_low_pos=low_pos, clip_high_pos=high_pos, clip_low_neg=low_neg, clip_high_neg=high_neg)
 
 
 def probability_apply(rule, scores):

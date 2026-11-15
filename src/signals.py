@@ -74,10 +74,10 @@ def fold_rows(cache, folds):
     return np.flatnonzero(cache["kept"] & np.isin(cache["strat_fold"], list(folds)))
 
 
-def save_scores(path, cache, rows, scores):
+def save_scores(path, cache, rows, scores, **extra):
     """Save scores with their labels and ids, so later steps do not need the cache."""
     np.savez(path, scores=scores, labels=cache["labels"][rows], ecg_id=cache["ecg_id"][rows],
-             patient_id=cache["patient_id"][rows], statements=np.array(cache["label_order"]))
+             patient_id=cache["patient_id"][rows], statements=np.array(cache["label_order"]), **extra)
 
 
 def target_columns(cache):

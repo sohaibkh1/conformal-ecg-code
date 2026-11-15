@@ -1,0 +1,85 @@
+{
+ "split": 1,
+ "pair": [
+  "oversampling",
+  "unweighted"
+ ],
+ "fits": {
+  "oversampling": [
+   {
+    "seed": 0,
+    "outer_pr_auc": 0.2789389644712872,
+    "inner_pr_auc": 0.36638124773550024,
+    "best_epoch": 39
+   },
+   {
+    "seed": 1,
+    "outer_pr_auc": 0.2665768802796623,
+    "inner_pr_auc": 0.3514163369094931,
+    "best_epoch": 44
+   },
+   {
+    "seed": 2,
+    "outer_pr_auc": 0.26828276491214786,
+    "inner_pr_auc": 0.3455298899449842,
+    "best_epoch": 36
+   },
+   {
+    "seed": 3,
+    "outer_pr_auc": 0.2724638590225934,
+    "inner_pr_auc": 0.35069053119562943,
+    "best_epoch": 38
+   },
+   {
+    "seed": 4,
+    "outer_pr_auc": 0.25422824549098644,
+    "inner_pr_auc": 0.345864608262283,
+    "best_epoch": 34
+   },
+   {
+    "seed": 5,
+    "outer_pr_auc": 0.26722130230162355,
+    "inner_pr_auc": 0.35587633209085223,
+    "best_epoch": 48
+   }
+  ],
+  "unweighted": [
+   {
+    "seed": 0,
+    "outer_pr_auc": 0.2849423694719514,
+    "inner_pr_auc": 0.36527464003974847,
+    "best_epoch": 48
+   },
+   {
+    "seed": 1,
+    "outer_pr_auc": 0.2644032870380612,
+    "inner_pr_auc": 0.3575283764547887,
+    "best_epoch": 46
+   },
+   {
+    "seed": 2,
+    "outer_pr_auc": 0.2688228291338779,
+    "inner_pr_auc": 0.3620345059029695,
+    "best_epoch": 38
+   },
+   {
+    "seed": 3,
+    "outer_pr_auc": 0.27065372319799036,
+    "inner_pr_auc": 0.35649142619324636,
+    "best_epoch": 35
+   },
+   {
+    "seed": 4,
+    "outer_pr_auc": 0.26799644655842075,
+    "inner_pr_auc": 0.3709744571859661,
+    "best_epoch": 46
+   },
+   {
+    "seed": 5,
+    "outer_pr_auc": 0.28890112698938375,
+    "inner_pr_auc": 0.3504200802081966,
+    "best_epoch": 38
+   }
+  ]
+ }
+}

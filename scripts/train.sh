@@ -7,4 +7,4 @@
 # submit from the repository root: sbatch scripts/train.sh
 set -e
 source scripts/env.sh
-python -m src.train --cache-dir "$HOME/ptbxl_cache"
+python -m src.train --cache-dir "$HOME/ptbxl_cache" --run-dir "$HOME/search_run"

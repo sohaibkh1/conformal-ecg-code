@@ -44,21 +44,78 @@ def initialise(module):
         nn.init.constant_(module.bias, 0)
 
 
-def build_model(dropout=0.5, n_statements=N_STATEMENTS, n_leads=N_LEADS):
-    """resnet1d_wang as configured in the PTB-XL benchmark; outputs logits."""
+def conv_layer(n_in, n_out, kernel, stride=1, activation=True):
+    layers = [nn.Conv1d(n_in, n_out, kernel, stride=stride, padding=(kernel - 1) // 2, bias=False),
+              nn.BatchNorm1d(n_out)]
+    if activation:
+        layers.append(nn.ReLU(inplace=True))
+    return nn.Sequential(*layers)
+
+
+class ResBlock(nn.Module):
+    """Bottleneck block of xresnet1d: 1x1, kernel 5 with the stride, 1x1, four times wider at the output."""
+
+    def __init__(self, n_in, n_out, stride, kernel=5, expansion=4):
+        super().__init__()
+        hidden = n_out
+        n_out, n_in = n_out * expansion, n_in * expansion
+        self.convs = nn.Sequential(conv_layer(n_in, hidden, 1), conv_layer(hidden, hidden, kernel, stride),
+                                   conv_layer(hidden, n_out, 1, activation=False))
+        shortcut = []
+        if n_in != n_out:
+            shortcut.append(conv_layer(n_in, n_out, 1, activation=False))
+        if stride != 1:
+            shortcut.insert(0, nn.AvgPool1d(2, ceil_mode=True))
+        self.idpath = nn.Sequential(*shortcut)
+        self.act = nn.ReLU(inplace=True)
+
+    def forward(self, x):
+        return self.act(self.convs(x) + self.idpath(x))
+
+
+def head(width, dropout, n_statements):
+    return nn.Sequential(
+        ConcatPool1d(),
+        nn.BatchNorm1d(2 * width), nn.Dropout(dropout / 2), nn.Linear(2 * width, 128), nn.ReLU(inplace=True),
+        nn.BatchNorm1d(128), nn.Dropout(dropout), nn.Linear(128, n_statements),
+    )
+
+
+def resnet1d_wang(dropout, n_statements, n_leads):
     width = 128
-    net = nn.Sequential(
+    return nn.Sequential(
         nn.Conv1d(n_leads, width, 7, stride=1, padding=3, bias=False),
         nn.BatchNorm1d(width), nn.ReLU(inplace=True),
         BasicBlock1d(width, width, 1), BasicBlock1d(width, width, 2), BasicBlock1d(width, width, 2),
-        nn.Sequential(
-            ConcatPool1d(),
-            nn.BatchNorm1d(2 * width), nn.Dropout(dropout / 2), nn.Linear(2 * width, 128), nn.ReLU(inplace=True),
-            nn.BatchNorm1d(128), nn.Dropout(dropout), nn.Linear(128, n_statements),
-        ),
+        head(width, dropout, n_statements),
     )
+
+
+def xresnet1d101(dropout, n_statements, n_leads):
+    stem = [conv_layer(n_leads, 32, 5, 2), conv_layer(32, 32, 5), conv_layer(32, 64, 5),
+            nn.MaxPool1d(3, stride=2, padding=1)]
+    sizes = [64 // 4, 64, 64, 64, 64]
+    blocks = []
+    for i, n_blocks in enumerate([3, 4, 23, 3]):
+        for j in range(n_blocks):
+            blocks.append(ResBlock(sizes[i] if j == 0 else sizes[i + 1], sizes[i + 1],
+                                   stride=(1 if i == 0 else 2) if j == 0 else 1))
+    return nn.Sequential(*stem, *blocks, head(64 * 4, dropout, n_statements))
+
+
+# both networks as configured in the PTB-XL benchmark; the project uses resnet1d_wang
+ARCHITECTURES = {"resnet1d_wang": resnet1d_wang, "xresnet1d101": xresnet1d101}
+
+
+def build_model(dropout=0.5, n_statements=N_STATEMENTS, n_leads=N_LEADS, arch="resnet1d_wang"):
+    """The network with benchmark initialisation; outputs logits."""
+    net = ARCHITECTURES[arch](dropout, n_statements, n_leads)
     net.apply(initialise)
     return net
+
+
+def count_params(net):
+    return sum(p.numel() for p in net.parameters())
 
 
 def standardise(signals, rows, mean, sd, device):

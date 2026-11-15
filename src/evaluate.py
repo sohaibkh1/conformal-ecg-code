@@ -3,7 +3,7 @@ import math
 from fractions import Fraction
 
 import numpy as np
-from scipy.stats import beta, rankdata, spearmanr
+from scipy.stats import beta, betabinom, binom, rankdata, spearmanr
 from sklearn.metrics import average_precision_score, roc_auc_score
 
 from . import comparators, conformal
@@ -296,8 +296,10 @@ def resplits(names, s9, y9, patient9, s10, y10, patient10, n_splits=N_RESPLITS,
 
 
 def evaluate(names, s9, y9, patient9, s10, y10, patient10, layer, marginal, rule,
-             n_bootstrap=N_BOOTSTRAP, n_permutations=N_PERMUTATIONS, n_resplits=N_RESPLITS):
+             n_bootstrap=N_BOOTSTRAP, n_permutations=N_PERMUTATIONS, n_resplits=N_RESPLITS, void=(),
+             development_flagged=None):
     """The fold 10 evaluation of the three frozen rules, from saved scores."""
+    # void: statements whose fold 9 AUROC fell outside the band premise, so their band reading is not made
     sets = {"layer": conformal.apply(layer, s10), "marginal": conformal.apply(marginal, s10),
             "probability": comparators.probability_apply(rule, s10)}
     fig = figures(sets, s10, y10, rule)
@@ -321,7 +323,9 @@ def evaluate(names, s9, y9, patient9, s10, y10, patient10, layer, marginal, rule
     for j, name in enumerate(names):
         row = {"statement": name, "positives_fold9": int(n9[j]), "positives_fold10": int(y10[:, j].sum()),
                "fifth_percentile": float(floor[j]), "miss": bool(missed[j]),
-               "flagged_records": int(conformal.flagged(sets["layer"][:, j]).sum())}
+               "flagged_records": int(conformal.flagged(sets["layer"][:, j]).sum()),
+               "band": "void" if name in void else abstention_reading(fig["layer"]["abstention"][j]),
+               "band_probability": "void" if name in void else abstention_reading(fig["probability"]["abstention"][j])}
         for r in RULES:
             for metric in RULE_METRICS:
                 key = f"{r}.{metric}"
@@ -357,7 +361,7 @@ def evaluate(names, s9, y9, patient9, s10, y10, patient10, layer, marginal, rule
                "holds": bool(gain_low > 0 and risk_high < H3_RISK_MARGIN)},
         # A4: share of records flagged for at least one statement
         "A4": {"flagged_any": [observed["flagged_any"], *interval["flagged_any"]], "line": A4_LINE,
-               "fires": bool(observed["flagged_any"] > A4_LINE)},
+               "fires": bool(observed["flagged_any"] > A4_LINE), "development": development_flagged},
         "macro": macro, "statements": statements,
         "curves": curves(names, s9, y9, s10, y10, rule),
         "resplits": resplits(names, s9, y9, patient9, s10, y10, patient10, n_resplits) if n_resplits else None,
@@ -422,3 +426,213 @@ def conversion_agreement(layer, s100, s500, y, in_calibration, excluded, mapped)
             "macro_coverage_change": float(change), "macro_coverage_change_exact": str(change),
             "on_threshold": on_threshold, "n_on_threshold_pos": int(on_pos.sum()),
             "n_on_threshold_neg": int(on_neg.sum()), "n_excluded_records": int(np.sum(excluded)), "auroc": auroc}
+
+
+AUROC_FLOOR = 0.90
+AUROC_LOWER_BAND = 0.88
+MIN_POSITIVES_FOR_MACRO = 10
+
+
+def baseline_auroc(scores, labels, names, targets):
+    """AUROC per statement on fold 8, and three macros: all 44, those with at least 10 positives, the 18."""
+    positives = labels.sum(0).astype(int)
+    auroc = np.array([roc_auc_score(labels[:, j], scores[:, j]) for j in range(labels.shape[1])])
+    is_target = np.isin(names, targets)
+    frequent = positives >= MIN_POSITIVES_FOR_MACRO
+    return auroc, positives, {"macro_all": float(auroc.mean()), "macro_frequent": float(auroc[frequent].mean()),
+                              "n_frequent": int(frequent.sum()), "macro_targets": float(auroc[is_target].mean()),
+                              "n_targets": int(is_target.sum())}
+
+
+def baseline_check(macros):
+    """Whether the network is close enough to the benchmark: macro AUROC over all 44 at least 0.90."""
+    headline, frequent = macros["macro_all"], macros["macro_frequent"]
+    if headline >= AUROC_FLOOR:
+        return "pass"
+    if headline < AUROC_LOWER_BAND:
+        return "fail"
+    # between 0.88 and 0.90 the statements with fewer than 10 positives decide
+    return "below floor, rare statements" if frequent >= AUROC_FLOOR else "fail"
+
+
+BAND_PREMISE = (0.88, 0.93)
+BAND_PREMISE_SEED = 20261105
+# the abstention range expected where the band premise holds
+EXPECTED_ABSTENTION = (0.23, 0.54)
+DISCRIMINATION_SEED_FOLD10 = 20261112
+DISCRIMINATION_SEED_GEORGIA = 20261113
+
+
+def premise_reading(low, high, band=BAND_PREMISE):
+    if high < band[0]:
+        return "outside, below"
+    if low > band[1]:
+        return "outside, above"
+    if low >= band[0] and high <= band[1]:
+        return "inside"
+    return "indeterminate"
+
+
+def band_premise(s9, y9, patient9, names, oof_files=None, n_resamples=N_BOOTSTRAP, seed=BAND_PREMISE_SEED):
+    """Whether each statement's fold 9 AUROC lies in the range the probability rule's band was designed for."""
+    order, starts, counts = patient_rows(patient9)
+    n_patients = len(counts)
+    rng = np.random.default_rng(seed)
+    draws, redraws = np.zeros((n_resamples, y9.shape[1])), 0
+    b = 0
+    while b < n_resamples:
+        rows = rows_of(rng.integers(0, n_patients, size=n_patients), order, starts, counts)
+        n_pos = y9[rows].sum(axis=0)
+        if (n_pos == 0).any() or (n_pos == len(rows)).any():
+            redraws += 1
+            if redraws > n_resamples:
+                raise RuntimeError(f"more than {n_resamples} redraws")
+            continue
+        draws[b] = [roc_auc_score(y9[rows, j], s9[rows, j]) for j in range(y9.shape[1])]
+        b += 1
+    low, high = np.percentile(draws, [2.5, 97.5], axis=0)
+    context = None
+    if oof_files is not None:
+        # the unweighted arm's out of fold AUROC per split, for context only
+        per = np.array([[roc_auc_score(f["labels"][f["role"] == "outer"][:, c], f["scores"][f["role"] == "outer"][:, c])
+                         for c in oof_files["columns"]] for f in oof_files["files"]])
+        context = {n: {"per_split": per[:, j].tolist(), "mean": float(per[:, j].mean()), "min": float(per[:, j].min()),
+                       "max": float(per[:, j].max())} for j, n in enumerate(names)}
+    rows_out = []
+    for j, name in enumerate(names):
+        pos = y9[:, j] == 1
+        rows_out.append({"statement": name, "positive_records": int(pos.sum()),
+                         "positive_patients": int(len(np.unique(patient9[pos]))),
+                         "auroc": float(roc_auc_score(y9[:, j], s9[:, j])), "interval": [float(low[j]), float(high[j])],
+                         "width": float(high[j] - low[j]), "reading": premise_reading(low[j], high[j]),
+                         "context": context[name] if context else None})
+    narrow = sum(r["width"] <= BAND_PREMISE[1] - BAND_PREMISE[0] for r in rows_out)
+    return {"seed": seed, "n_resamples": n_resamples, "records": int(len(patient9)),
+            "patients": int(len(np.unique(patient9))), "redraws": redraws, "statements": rows_out,
+            "narrow_enough_for_inside": narrow,
+            "void": [r["statement"] for r in rows_out if r["reading"].startswith("outside")]}
+
+
+def abstention_reading(a):
+    if a < EXPECTED_ABSTENTION[0]:
+        return "below"
+    if a > EXPECTED_ABSTENTION[1]:
+        return "above"
+    return "inside"
+
+
+def set_split(sets, y):
+    """Per statement: shares of positives given each set, and how often an automated yes is right."""
+    n_pos = y.sum(0)
+    out = {name: ((sets == code) & y).sum(0) / n_pos
+           for name, code in (("yes", conformal.YES), ("both", conformal.BOTH), ("no", conformal.NO),
+                              ("empty", conformal.EMPTY))}
+    n_yes = (sets == conformal.YES).sum(0)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        out["yes_precision"] = np.where(n_yes > 0, ((sets == conformal.YES) & y).sum(0) / np.maximum(n_yes, 1), np.nan)
+    out["n_automated_yes"] = n_yes
+    return out
+
+
+def flagged_share(sets, names, leave_out=()):
+    keep = [j for j, n in enumerate(names) if n not in leave_out]
+    return float(conformal.flagged(sets[:, keep]).any(axis=1).mean())
+
+
+def discrimination(s, y, groups, seed, n_resamples=N_BOOTSTRAP):
+    """Macro AUROC and PR-AUC with percentile intervals, resampling groups (patients, or records)."""
+    def macros(ss, yy):
+        auroc = np.array([roc_auc_score(yy[:, j], ss[:, j]) for j in range(yy.shape[1])])
+        pr_auc = np.array([average_precision_score(yy[:, j], ss[:, j]) for j in range(yy.shape[1])])
+        return auroc, pr_auc
+
+    unique, inverse = np.unique(groups, return_inverse=True)
+    members = [np.flatnonzero(inverse == g) for g in range(len(unique))]
+    rng = np.random.default_rng(seed)
+    auroc_draws, pr_draws, redraws = [], [], 0
+    while len(auroc_draws) < n_resamples:
+        rows = np.concatenate([members[g] for g in rng.integers(0, len(unique), size=len(unique))])
+        yy = y[rows]
+        if (yy.sum(0) == 0).any() or (yy.sum(0) == len(yy)).any():
+            redraws += 1
+            if redraws > n_resamples:
+                raise RuntimeError("more redraws than resamples")
+            continue
+        auroc, pr_auc = macros(s[rows], yy)
+        auroc_draws.append(auroc.mean())
+        pr_draws.append(pr_auc.mean())
+    auroc, pr_auc = macros(s, y)
+    q = lambda a: [float(x) for x in np.percentile(a, [2.5, 97.5])]
+    return {"auroc": float(auroc.mean()), "auroc_interval": q(auroc_draws), "pr_auc": float(pr_auc.mean()),
+            "pr_auc_interval": q(pr_draws), "per_statement_auroc": auroc.tolist(),
+            "per_statement_pr_auc": pr_auc.tolist(), "redraws": redraws}
+
+
+def count_test_power(n_calibration, n_test, max_misses=MAX_MISSES, alpha=0.10):
+    """How often H2's count clause passes if every statement truly covered 0.90, 0.85 or 0.80, and under a valid layer."""
+    def distribution(probabilities):
+        d = [1.0]
+        for p in probabilities:
+            nd = [0.0] * (len(d) + 1)
+            for k, v in enumerate(d):
+                nd[k] += v * (1 - p)
+                nd[k + 1] += v * p
+            d = nd
+        return d
+
+    floors = [fifth_percentile(int(n)) for n in n_calibration]
+    # a statement misses when fewer than its floor share of test positives are covered
+    most = [math.ceil(q * m) - 1 for q, m in zip(floors, n_test)]
+    out = {}
+    for c in (0.90, 0.85, 0.80):
+        d = distribution([binom.cdf(k, m, c) for k, m in zip(most, n_test)])
+        out[f"{c:.2f}"] = {"pass": sum(d[:max_misses + 1]), "zero_misses": d[0], "mean_misses": sum(k * v for k, v in enumerate(d))}
+    layers = []
+    for n, k, m in zip(n_calibration, most, n_test):
+        rank_low = math.floor((n + 1) * alpha + 1e-12)
+        layers.append(betabinom.cdf(k, m, n + 1 - rank_low, rank_low))
+    d = distribution(layers)
+    cumulative, p95 = 0.0, None
+    for k, v in enumerate(d):
+        cumulative += v
+        if p95 is None and cumulative >= 0.95:
+            p95 = k
+    out["valid_layer"] = {"mean_misses": sum(k * v for k, v in enumerate(d)), "zero_misses": d[0],
+                          "pass": sum(d[:max_misses + 1]), "p95": p95}
+    out["misses_at_most"] = most
+    return out
+
+
+def calibration_report(layer, marginal, rule, s9, y9):
+    """In sample figures on the calibration fold; they describe the fit and judge nothing."""
+    names = list(layer.statements)
+    sets = conformal.apply(layer, s9)
+    marginal_sets = conformal.apply(marginal, s9)
+    share_yes = conformal.contains_yes(sets).mean(axis=0)
+    lowest = []
+    for j, name in enumerate(names):
+        pos = np.sort(s9[y9[:, j].astype(bool), j])
+        n = len(pos)
+        lowest.append({"statement": name, "n_pos": n, "rank": conformal.conformal_rank(n, layer.alpha_pos),
+                       "lowest": float(pos[0]), "second_lowest": float(pos[1]), "share_at_or_above": float(share_yes[j])})
+    set_counts = lambda codes: {conformal.SET_NAMES[c]: (codes == c).sum(axis=0).tolist() for c in conformal.SET_NAMES}
+    flagged = conformal.flagged(sets)
+    overshoot = rule.n_flagged - rule.n_layer_flagged
+    clips = {"low_pos": rule.clip_low_pos.tolist(), "high_pos": rule.clip_high_pos.tolist(),
+             "low_neg": rule.clip_low_neg.tolist(), "high_neg": rule.clip_high_neg.tolist()}
+    n = len(s9)
+    below = lambda alpha: [names[j] for j, k in enumerate(layer.n_pos)
+                           if conformal.conformal_rank(int(k), alpha) > int(k)]
+    return {
+        "lowest_positives": lowest, "layer_set_counts": set_counts(sets),
+        "layer_abstention_rate": flagged.mean(axis=0).tolist(), "marginal_set_counts": set_counts(marginal_sets),
+        "share_flagged_for_at_least_one": float(flagged.any(axis=1).mean()),
+        "band_overshoot": overshoot.tolist(), "band_on_edge": rule.n_on_edge.tolist(),
+        "band_empty": [s for s, w in zip(names, rule.w) if w == -np.inf],
+        "mcc_maximisers": rule.n_mcc_maximisers.tolist(), "mcc_zero_denominator": rule.mcc_zero.tolist(),
+        "clip_counts": clips,
+        "grid": {"alpha_pairs": [list(p) for p in ALPHA_GRID],
+                 "layer_uncalibrated_pos": {str(p[0]): below(p[0]) for p in ALPHA_GRID},
+                 "band_shares": list(BAND_SHARES),
+                 "band_counts": [math.ceil(Fraction(str(share)) * n) for share in BAND_SHARES]},
+    }

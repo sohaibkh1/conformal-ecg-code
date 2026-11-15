@@ -69,7 +69,8 @@
    0.9648310967144841
   ],
   "line": 0.5,
-  "fires": true
+  "fires": true,
+  "development": 0.8955
  },
  "macro": {
   "layer.coverage.macro": [
@@ -186,6 +187,8 @@
    "fifth_percentile": 0.8432081752530549,
    "miss": false,
    "flagged_records": 367,
+   "band": "void",
+   "band_probability": "void",
    "layer.coverage": [
     0.9375,
     0.8461538461538461,
@@ -338,6 +341,8 @@
    "fifth_percentile": 0.8294368731116152,
    "miss": false,
    "flagged_records": 1112,
+   "band": "inside",
+   "band_probability": "inside",
    "layer.coverage": [
     0.9047619047619048,
     0.8043371696504689,
@@ -490,6 +495,8 @@
    "fifth_percentile": 0.8352652669759455,
    "miss": false,
    "flagged_records": 382,
+   "band": "below",
+   "band_probability": "below",
    "layer.coverage": [
     0.9142857142857143,
     0.8064516129032258,
@@ -642,6 +649,8 @@
    "fifth_percentile": 0.7984394120784961,
    "miss": false,
    "flagged_records": 64,
+   "band": "void",
+   "band_probability": "void",
    "layer.coverage": [
     0.8148148148148148,
     0.6362878787878787,
@@ -794,6 +803,8 @@
    "fifth_percentile": 0.79327462099193,
    "miss": false,
    "flagged_records": 403,
+   "band": "below",
+   "band_probability": "below",
    "layer.coverage": [
     0.9090909090909091,
     0.7727272727272727,
@@ -946,6 +957,8 @@
    "fifth_percentile": 0.79327462099193,
    "miss": false,
    "flagged_records": 134,
+   "band": "void",
+   "band_probability": "void",
    "layer.coverage": [
     0.9545454545454546,
     0.8571428571428571,
@@ -1098,6 +1111,8 @@
    "fifth_percentile": 0.7838938357931526,
    "miss": false,
    "flagged_records": 257,
+   "band": "below",
+   "band_probability": "below",
    "layer.coverage": [
     0.8,
     0.625,
@@ -1250,6 +1265,8 @@
    "fifth_percentile": 0.8466824460427218,
    "miss": false,
    "flagged_records": 579,
+   "band": "inside",
+   "band_probability": "inside",
    "layer.coverage": [
     0.9444444444444444,
     0.8,
@@ -1402,6 +1419,8 @@
    "fifth_percentile": 0.8466824460427218,
    "miss": false,
    "flagged_records": 503,
+   "band": "inside",
+   "band_probability": "below",
    "layer.coverage": [
     0.9444444444444444,
     0.8125,
@@ -1554,6 +1573,8 @@
    "fifth_percentile": 0.8466824460427218,
    "miss": false,
    "flagged_records": 1827,
+   "band": "above",
+   "band_probability": "above",
    "layer.coverage": [
     1.0,
     1.0,
@@ -1706,6 +1727,8 @@
    "fifth_percentile": 0.8384338887392598,
    "miss": false,
    "flagged_records": 1914,
+   "band": "above",
+   "band_probability": "above",
    "layer.coverage": [
     1.0,
     1.0,
@@ -1858,6 +1881,8 @@
    "fifth_percentile": 0.8189637274779153,
    "miss": false,
    "flagged_records": 278,
+   "band": "below",
+   "band_probability": "below",
    "layer.coverage": [
     1.0,
     1.0,
@@ -2010,6 +2035,8 @@
    "fifth_percentile": 0.8073638243498646,
    "miss": false,
    "flagged_records": 959,
+   "band": "inside",
+   "band_probability": "inside",
    "layer.coverage": [
     1.0,
     1.0,
@@ -2162,6 +2189,8 @@
    "fifth_percentile": 0.7790778080544442,
    "miss": false,
    "flagged_records": 291,
+   "band": "void",
+   "band_probability": "void",
    "layer.coverage": [
     0.9166666666666666,
     0.7272727272727273,
@@ -2314,6 +2343,8 @@
    "fifth_percentile": 0.7790778080544442,
    "miss": false,
    "flagged_records": 916,
+   "band": "inside",
+   "band_probability": "inside",
    "layer.coverage": [
     1.0,
     1.0,
@@ -2466,6 +2497,8 @@
    "fifth_percentile": 0.7411344491069477,
    "miss": false,
    "flagged_records": 391,
+   "band": "below",
+   "band_probability": "below",
    "layer.coverage": [
     0.9,
     0.6666666666666666,
@@ -2618,6 +2651,8 @@
    "fifth_percentile": 0.7411344491069477,
    "miss": false,
    "flagged_records": 167,
+   "band": "void",
+   "band_probability": "void",
    "layer.coverage": [
     1.0,
     1.0,
@@ -2770,6 +2805,8 @@
    "fifth_percentile": 0.7411344491069477,
    "miss": false,
    "flagged_records": 620,
+   "band": "inside",
+   "band_probability": "inside",
    "layer.coverage": [
     0.8888888888888888,
     0.6360795454545455,
@@ -9023,6 +9060,437 @@
     "probability.selective_risk.macro": 0.009760755110155835,
     "misses": 2
    }
+  ]
+ },
+ "band_premise": {
+  "seed": 20261105,
+  "n_resamples": 1000,
+  "records": 2146,
+  "patients": 1917,
+  "redraws": 0,
+  "statements": [
+   {
+    "statement": "ILMI",
+    "positive_records": 47,
+    "positive_patients": 45,
+    "auroc": 0.9557641430062948,
+    "interval": [
+     0.934995071428636,
+     0.9734440144789851
+    ],
+    "width": 0.03844894305034907,
+    "reading": "outside, above",
+    "context": {
+     "per_split": [
+      0.9766241284703869,
+      0.977493626513703,
+      0.9751379558541267,
+      0.9762543996480282
+     ],
+     "mean": 0.9763775276215612,
+     "min": 0.9751379558541267,
+     "max": 0.977493626513703
+    }
+   },
+   {
+    "statement": "LAO/LAE",
+    "positive_records": 43,
+    "positive_patients": 39,
+    "auroc": 0.8305410874829977,
+    "interval": [
+     0.7668757367570459,
+     0.8876988122857297
+    ],
+    "width": 0.12082307552868377,
+    "reading": "indeterminate",
+    "context": {
+     "per_split": [
+      0.8703468792096991,
+      0.8905531795554933,
+      0.9141154663965178,
+      0.8732407850646242
+     ],
+     "mean": 0.8870640775565837,
+     "min": 0.8703468792096991,
+     "max": 0.9141154663965178
+    }
+   },
+   {
+    "statement": "AMI",
+    "positive_records": 36,
+    "positive_patients": 36,
+    "auroc": 0.9312532912058978,
+    "interval": [
+     0.9032053528494197,
+     0.9567570432468328
+    ],
+    "width": 0.05355169039741303,
+    "reading": "indeterminate",
+    "context": {
+     "per_split": [
+      0.8799687595504091,
+      0.9244743825270464,
+      0.8902631145806391,
+      0.9265987530237471
+     ],
+     "mean": 0.9053262524204605,
+     "min": 0.8799687595504091,
+     "max": 0.9265987530237471
+    }
+   },
+   {
+    "statement": "ALMI",
+    "positive_records": 29,
+    "positive_patients": 26,
+    "auroc": 0.9869203329369798,
+    "interval": [
+     0.9789025929895661,
+     0.9936167296188212
+    ],
+    "width": 0.014714136629255137,
+    "reading": "outside, above",
+    "context": {
+     "per_split": [
+      0.9806540199916634,
+      0.9683104918407683,
+      0.9806844081525571,
+      0.9796424617655499
+     ],
+     "mean": 0.9773228454376347,
+     "min": 0.9683104918407683,
+     "max": 0.9806844081525571
+    }
+   },
+   {
+    "statement": "ISCIN",
+    "positive_records": 21,
+    "positive_patients": 20,
+    "auroc": 0.9400560224089636,
+    "interval": [
+     0.8951137144260697,
+     0.9736629197999657
+    ],
+    "width": 0.07854920537389598,
+    "reading": "indeterminate",
+    "context": {
+     "per_split": [
+      0.9475453416967845,
+      0.9086777835007296,
+      0.9091663076260232,
+      0.9553481005839385
+     ],
+     "mean": 0.9301843833518689,
+     "min": 0.9086777835007296,
+     "max": 0.9553481005839385
+    }
+   },
+   {
+    "statement": "INJAS",
+    "positive_records": 21,
+    "positive_patients": 18,
+    "auroc": 0.9757983193277311,
+    "interval": [
+     0.9578017305926028,
+     0.9902355918563811
+    ],
+    "width": 0.03243386126377834,
+    "reading": "outside, above",
+    "context": {
+     "per_split": [
+      0.9672034801331414,
+      0.9911473087818696,
+      0.9766472671493989,
+      0.9699800318137206
+     ],
+     "mean": 0.9762445219695326,
+     "min": 0.9672034801331414,
+     "max": 0.9911473087818696
+    }
+   },
+   {
+    "statement": "LMI",
+    "positive_records": 20,
+    "positive_patients": 19,
+    "auroc": 0.9470837253057385,
+    "interval": [
+     0.9158470280181829,
+     0.9712012988512997
+    ],
+    "width": 0.055354270833116836,
+    "reading": "indeterminate",
+    "context": {
+     "per_split": [
+      0.8816674533868303,
+      0.9156426886792453,
+      0.9444332141640146,
+      0.9383495145631068
+     ],
+     "mean": 0.9200232176982993,
+     "min": 0.8816674533868303,
+     "max": 0.9444332141640146
+    }
+   },
+   {
+    "statement": "DIG",
+    "positive_records": 18,
+    "positive_patients": 16,
+    "auroc": 0.9412855054302423,
+    "interval": [
+     0.8882578903654486,
+     0.9910912003210887
+    ],
+    "width": 0.1028333099556401,
+    "reading": "indeterminate",
+    "context": {
+     "per_split": [
+      0.9821975949068615,
+      0.9593670974769254,
+      0.9826750236518449,
+      0.9691664695213311
+     ],
+     "mean": 0.9733515463892407,
+     "min": 0.9593670974769254,
+     "max": 0.9826750236518449
+    }
+   },
+   {
+    "statement": "ISCIL",
+    "positive_records": 18,
+    "positive_patients": 17,
+    "auroc": 0.9344454887218046,
+    "interval": [
+     0.8898578061884244,
+     0.9712204004337943
+    ],
+    "width": 0.08136259424536996,
+    "reading": "indeterminate",
+    "context": {
+     "per_split": [
+      0.9538425271098538,
+      0.9495693266310609,
+      0.936383107326816,
+      0.9579554714402124
+     ],
+     "mean": 0.9494376081269857,
+     "min": 0.936383107326816,
+     "max": 0.9579554714402124
+    }
+   },
+   {
+    "statement": "LPFB",
+    "positive_records": 18,
+    "positive_patients": 14,
+    "auroc": 0.9296940267335004,
+    "interval": [
+     0.8044461290285849,
+     0.9878001917255743
+    ],
+    "width": 0.1833540626969894,
+    "reading": "indeterminate",
+    "context": {
+     "per_split": [
+      0.9886733859228348,
+      0.9838792020106817,
+      0.9912441306624329,
+      0.9921141865783456
+     ],
+     "mean": 0.9889777262935737,
+     "min": 0.9838792020106817,
+     "max": 0.9921141865783456
+    }
+   },
+   {
+    "statement": "ISCAS",
+    "positive_records": 17,
+    "positive_patients": 15,
+    "auroc": 0.9189346006133783,
+    "interval": [
+     0.7934434531388311,
+     0.9840158532170736
+    ],
+    "width": 0.1905724000782425,
+    "reading": "indeterminate",
+    "context": {
+     "per_split": [
+      0.9717597149630534,
+      0.9757418747056052,
+      0.9643754968737241,
+      0.946295188683182
+     ],
+     "mean": 0.9645430688063912,
+     "min": 0.946295188683182,
+     "max": 0.9757418747056052
+    }
+   },
+   {
+    "statement": "INJAL",
+    "positive_records": 15,
+    "positive_patients": 14,
+    "auroc": 0.960926012826529,
+    "interval": [
+     0.9297808318426746,
+     0.9867232197770391
+    ],
+    "width": 0.05694238793436457,
+    "reading": "indeterminate",
+    "context": {
+     "per_split": [
+      0.9800879051879758,
+      0.9850501707508983,
+      0.9769490697390384,
+      0.968662506324844
+     ],
+     "mean": 0.9776874130006891,
+     "min": 0.968662506324844,
+     "max": 0.9850501707508983
+    }
+   },
+   {
+    "statement": "ISCLA",
+    "positive_records": 14,
+    "positive_patients": 14,
+    "auroc": 0.8637429643527204,
+    "interval": [
+     0.7889767128442287,
+     0.9334996682134676
+    ],
+    "width": 0.14452295536923898,
+    "reading": "indeterminate",
+    "context": {
+     "per_split": [
+      0.9278065427159331,
+      0.9089869320808897,
+      0.9090955078915419,
+      0.8944763029178613
+     ],
+     "mean": 0.9100913214015565,
+     "min": 0.8944763029178613,
+     "max": 0.9278065427159331
+    }
+   },
+   {
+    "statement": "RVH",
+    "positive_records": 12,
+    "positive_patients": 12,
+    "auroc": 0.9741877538269291,
+    "interval": [
+     0.9451993989446271,
+     0.9923646115207213
+    ],
+    "width": 0.047165212576094184,
+    "reading": "outside, above",
+    "context": {
+     "per_split": [
+      0.9705408682120045,
+      0.9939604354272902,
+      0.987515923566879,
+      0.99409155261916
+     ],
+     "mean": 0.9865271949563335,
+     "min": 0.9705408682120045,
+     "max": 0.99409155261916
+    }
+   },
+   {
+    "statement": "LNGQT",
+    "positive_records": 12,
+    "positive_patients": 12,
+    "auroc": 0.8252108716026242,
+    "interval": [
+     0.7389020318450389,
+     0.9110554211157514
+    ],
+    "width": 0.17215338927071255,
+    "reading": "indeterminate",
+    "context": {
+     "per_split": [
+      0.8925170467905008,
+      0.8407329105003524,
+      0.8651631289308176,
+      0.8513843314191961
+     ],
+     "mean": 0.8624493544102166,
+     "min": 0.8407329105003524,
+     "max": 0.8925170467905008
+    }
+   },
+   {
+    "statement": "ANEUR",
+    "positive_records": 10,
+    "positive_patients": 9,
+    "auroc": 0.955805243445693,
+    "interval": [
+     0.9091818503374883,
+     0.9898043044423089
+    ],
+    "width": 0.0806224541048206,
+    "reading": "indeterminate",
+    "context": {
+     "per_split": [
+      0.9118107769423559,
+      0.9553662272610381,
+      0.9026632099929295,
+      0.929188837251072
+     ],
+     "mean": 0.9247572628618488,
+     "min": 0.9026632099929295,
+     "max": 0.9553662272610381
+    }
+   },
+   {
+    "statement": "RAO/RAE",
+    "positive_records": 10,
+    "positive_patients": 9,
+    "auroc": 0.9871722846441948,
+    "interval": [
+     0.9647824348218341,
+     0.9983055591220573
+    ],
+    "width": 0.033523124300223195,
+    "reading": "outside, above",
+    "context": {
+     "per_split": [
+      0.9738195912614517,
+      0.9229107981220657,
+      0.9750666418696919,
+      0.9623497525335848
+     ],
+     "mean": 0.9585366959466985,
+     "min": 0.9229107981220657,
+     "max": 0.9750666418696919
+    }
+   },
+   {
+    "statement": "EL",
+    "positive_records": 10,
+    "positive_patients": 9,
+    "auroc": 0.9085205992509363,
+    "interval": [
+     0.8382391793594186,
+     0.975247775542829
+    ],
+    "width": 0.13700859618341044,
+    "reading": "indeterminate",
+    "context": {
+     "per_split": [
+      0.9131195677707306,
+      0.8362627996887313,
+      0.8084805653710248,
+      0.8915868842700531
+     ],
+     "mean": 0.8623624542751349,
+     "min": 0.8084805653710248,
+     "max": 0.9131195677707306
+    }
+   }
+  ],
+  "narrow_enough_for_inside": 5,
+  "void": [
+   "ILMI",
+   "ALMI",
+   "INJAS",
+   "RVH",
+   "RAO/RAE"
   ]
  }
 }

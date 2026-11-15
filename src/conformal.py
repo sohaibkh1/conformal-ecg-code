@@ -123,3 +123,10 @@ def flagged(sets):
     # {} and {yes, no} both go to manual review
     sets = np.asarray(sets)
     return (sets == EMPTY) | (sets == BOTH)
+
+
+def score_band(thresholds):
+    """Per statement, the scores answered {no}, flagged and {yes}; when the edges do not cross, no score gives {}."""
+    lower, upper = 1.0 - thresholds.q_pos, thresholds.q_neg
+    return [{"statement": s, "no_below": float(lo), "yes_above": float(hi), "is_band": bool(lo <= hi)}
+            for s, lo, hi in zip(thresholds.statements, lower, upper)]

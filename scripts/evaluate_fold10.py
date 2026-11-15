@@ -2,7 +2,9 @@ import argparse
 import json
 from pathlib import Path
 
-from src import comparators, conformal, evaluate
+import numpy as np
+
+from src import compare, comparators, conformal, evaluate
 
 
 def interval(v):
@@ -22,7 +24,15 @@ def main():
     s9, y9, patient9, _ = evaluate.load_scores(results / "fold9_scores.npz", names)
     s10, y10, patient10, _ = evaluate.load_scores(results / "fold10_scores.npz", names)
 
-    res = evaluate.evaluate(names, s9, y9, patient9, s10, y10, patient10, layer, marginal, rule)
+    # the band premise on fold 9, with the unweighted arm's out of fold AUROC as context
+    files = compare.load_arm(results / "arms", "unweighted")
+    columns, _ = compare.target_columns(files)
+    premise = evaluate.band_premise(s9, y9.astype(np.int64), patient9, names, {"files": files, "columns": columns})
+    arm_results = json.loads((results / "arm_comparison.json").read_text())
+    development = round(arm_results["layer_on_arms"]["pooled"]["unweighted"]["any_flag_share"], 4)
+    res = evaluate.evaluate(names, s9, y9, patient9, s10, y10, patient10, layer, marginal, rule,
+                            void=premise["void"], development_flagged=development)
+    res["band_premise"] = premise
     (results / "fold10_results.json").write_text(json.dumps(res, indent=1, default=float))
 
     h1, h2, h3, a4 = res["H1"], res["H2"], res["H3"], res["A4"]

@@ -45,7 +45,7 @@ def parse_header(text):
         match = re.fullmatch(r"([^(/]+)(?:\(([^)]*)\))?(?:/(.+))?", fields[2])
         gain, baseline, units = match.groups() if match else (fields[2], None, None)
         signals.append({"file": fields[0], "format": fields[1], "gain": gain, "baseline": baseline,
-                        "units": units, "adc_zero": fields[4], "lead": " ".join(fields[8:])})
+                        "units": units, "adc_res": fields[3], "adc_zero": fields[4], "lead": " ".join(fields[8:])})
     keys = {}
     for comment in comments:
         if ":" in comment:
