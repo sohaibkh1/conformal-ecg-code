@@ -23,6 +23,7 @@ records. The same frozen model and rules are then applied to the Georgia dataset
 | `src/resample.py` | reading 500 Hz records and converting them to 100 Hz |
 | `src/diagnosis.py` | why the conversion check failed: headers, downsampling methods, gain and lag |
 | `src/georgia.py` | Georgia records, labels and figures |
+| `src/posthoc.py` | analyses made after the results: the rules at the layer's workload, other band shapes, pooled counts, and the conversion's 1.25 ms offset |
 | `scripts/` | one script per pipeline step, with Slurm job files for the GPU steps, and the figures |
 | `notebooks/` | five notebooks that walk through the stages |
 | `tests/` | tests of the comparators on synthetic data |
@@ -78,7 +79,9 @@ the training steps take `--allow-cpu` for a short test on the CPU.
 | 14 | `python -m scripts.diagnose_conversion --cache-dir <cache> --ptbxl <ptbxl>` | `results/conversion_diagnosis.json` |
 | 15, GPU | `sbatch scripts/score_georgia.sh` | Georgia scores and labels |
 | 16 | `python -m scripts.describe_georgia` | `results/georgia_results.json` |
-| 17 | `python -m scripts.figures --cache-dir <cache>` | the 15 figures and their captions, in `figures/` |
+| 17 | `python -m scripts.posthoc_fold10` | `results/posthoc_fold10.json` |
+| 18 | `python -m scripts.posthoc_offset --cache-dir <cache> --ptbxl <ptbxl>` | `results/posthoc_offset.json` |
+| 19 | `python -m scripts.figures --cache-dir <cache>` | the 15 figures and their captions, in `figures/` |
 
 Also from the laptop: `python -m scripts.validate_conformal` checks the layer's coverage on synthetic data,
 `python -m tests.test_comparators` tests the comparators, and `scripts/band_simulation.py` and
@@ -88,6 +91,10 @@ Also from the laptop: `python -m scripts.validate_conformal` checks the layer's 
 
 Fold 10 and Georgia were each scored once, after the rules were fitted on fold 9. Steps 9 and 15 show how
 those scores were made.
+
+Steps 17 and 18 were added after the fold 10 and conversion results were known. They describe and judge
+nothing. Step 18 reads fold 9 only and runs the model on the CPU, comparing each version of the input with
+the 100 Hz files scored on the same machine; it takes about six minutes.
 
 ## Where the results come from
 
@@ -104,6 +111,8 @@ Every table and figure in the report is computed from the files in `results/`.
 | Further fold 10 and Georgia analyses | `further_analyses.json` | |
 | Conversion check and its diagnosis | `conversion_check.json`, `conversion_diagnosis.json` | `05_conversion_and_georgia` |
 | Georgia figures | `georgia_results.json` | `05_conversion_and_georgia` |
+| After the results: rules at the layer's workload, band shapes, pooled counts, Figure 10's readings | `posthoc_fold10.json` | |
+| After the results: the conversion's 1.25 ms offset and its share of the changed sets | `posthoc_offset.json` | |
 
 The conversion check did not pass, so the transfer hypothesis (H4) is not judged. The Georgia figures are
 described, not validated.

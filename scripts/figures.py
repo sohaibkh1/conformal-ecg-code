@@ -298,6 +298,8 @@ def fig8_fold10_coverage(ev, out):
             if r["layer.coverage"][0] != r["probability.coverage"][0]]
     where = "; ".join(f"{s} {a:.4f} against {b:.4f}" for s, a, b in diff)
     lowest = min(rows, key=lambda r: r["marginal.coverage"][0])
+    sent = {rule: 100 * mac[f"{rule}.abstention.macro"][0] for rule in ("layer", "probability", "marginal")}
+    marginal30 = next(p for p in ev["curves"]["marginal"] if p["alpha"] == 0.30)
     save(fig, out, "fig8_fold10_coverage",
          "Fold 10 coverage of the rare positives for each statement (fold 10 positives in brackets), "
          "under the conformal layer, the probability rule and the marginal rule. Read the blue circles "
@@ -307,6 +309,10 @@ def fig8_fold10_coverage(ev, out):
          f"{lowest['marginal.coverage'][0]:.4f} ({lowest['statement']}), "
          f"but its macro, {mac['marginal.coverage.macro'][0]:.4f}, has a 95% interval reaching "
          f"{mac['marginal.coverage.macro'][2]:.4f}, so H1's rule (the whole interval below 0.80) was not met. "
+         f"The marginal rule here sends {sent['marginal']:.1f}% of statement-record pairs to review, the layer "
+         f"{sent['layer']:.1f}% and the probability rule {sent['probability']:.1f}%. Set to send about as many "
+         f"(α = 0.30, {100 * marginal30['abstention_macro']:.1f}%), the marginal rule covers "
+         f"{marginal30['coverage_macro']:.4f} (Figure 10; a reading made after the results). "
          f"The probability rule's diamonds coincide with the layer's circles on {n - len(diff)} statements and fall "
          f"below them on {len(diff)} ({where}); those {len(diff)} account for the whole macro difference, "
          f"{mac['layer.coverage.macro'][0]:.4f} against {mac['probability.coverage.macro'][0]:.4f}. "
@@ -351,14 +357,25 @@ def fig9_abstention_prauc(ev, out):
          "patient resamples.", tight=False)
 
 
-def fig10_risk_coverage(ev, out):
+def fig10_risk_coverage(ev, post, out):
     curves = ev["curves"]
+    mac = ev["macro"]
     fig, axes = plt.subplots(1, 2, figsize=(FULL, 3.1))
     frozen = {"layer": lambda p: p["alpha_pos"] == 0.10 and p["alpha_neg"] == 0.01,
               "marginal": lambda p: p["alpha"] == 0.10, "band": lambda p: False}
     style = {"layer": RULE_STYLE["layer"], "band": RULE_STYLE["probability"], "marginal": RULE_STYLE["marginal"]}
-    for ax, key, label in ((axes[0], "selective_risk_macro", "Selective risk (macro)"),
-                           (axes[1], "coverage_macro", "Coverage of positives, §5.1 (macro)")):
+    workload = 1 - mac["layer.abstention.macro"][0]
+    # H3's comparator flags each statement at the layer's rate, so it is not a point of the band's grid
+    comparator = {"x": 1 - mac["probability.abstention.macro"][0],
+                  "selective_risk_macro": mac["probability.selective_risk.macro"][0],
+                  "coverage_macro": mac["probability.coverage.macro"][0]}
+    marginal30 = next(p for p in curves["marginal"] if p["alpha"] == 0.30)
+
+    def draw(ax, key):
+        ax.axvline(workload, color=INK2, linewidth=0.7, linestyle=(0, (4, 3)), zorder=1)
+        c, mk, _ = RULE_STYLE["probability"]
+        ax.scatter([comparator["x"]], [comparator[key]], s=26, marker=mk, zorder=3, linewidth=1.0, facecolor=c, edgecolor=c)
+        ax.scatter([comparator["x"]], [comparator[key]], s=120, marker="o", facecolor="none", edgecolor=INK, linewidth=1.0, zorder=4)
         for rule in ("layer", "band", "marginal"):
             c, mk, _ = style[rule]
             points = sorted(curves[rule], key=lambda p: 1 - p["abstention_macro"])
@@ -371,9 +388,31 @@ def fig10_risk_coverage(ev, out):
                            facecolor="white" if uncalibrated else c, edgecolor=c)
                 if frozen[rule](p):
                     ax.scatter([xi], [yi], s=120, marker="o", facecolor="none", edgecolor=INK, linewidth=1.0, zorder=4)
+
+    def name_marginal30(ax, key, offset, ha, va):
+        ax.annotate("α = 0.30", (1 - marginal30["abstention_macro"], marginal30[key]), xytext=offset,
+                    textcoords="offset points", ha=ha, va=va, color=INK2)
+
+    for ax, key, label in ((axes[0], "selective_risk_macro", "Selective risk (macro)"),
+                           (axes[1], "coverage_macro", "Coverage of positives, §5.1 (macro)")):
+        draw(ax, key)
         ax.set_xlabel("Share decided automatically")
         ax.set_ylabel(label)
         ax.set_xlim(0, 1)
+    name_marginal30(axes[0], "selective_risk_macro", (-5, 5), "right", "bottom")
+    # the rules at the layer's workload lie close together in (b), so that corner is drawn again larger
+    zoom = axes[1].inset_axes([0.06, 0.06, 0.44, 0.42])
+    draw(zoom, "coverage_macro")
+    zoom.set_xlim(0.699, 0.719)
+    zoom.set_ylim(0.921, 0.950)
+    zoom.set_xticks([0.70, 0.71])
+    zoom.set_yticks([0.93, 0.94])
+    zoom.xaxis.tick_top()
+    zoom.yaxis.tick_right()
+    for spine in zoom.spines.values():
+        spine.set_visible(True)
+    name_marginal30(zoom, "coverage_macro", (0, -5), "center", "top")
+    axes[1].indicate_inset_zoom(zoom, edgecolor=MUTED)
     axes[0].set_yscale("log")
     axes[0].set_ylabel("Selective risk (macro, log scale)")
     axes[0].grid(True, which="minor", color=GRID, linewidth=0.3)
@@ -381,31 +420,37 @@ def fig10_risk_coverage(ev, out):
     axes[1].set_title("(b)", loc="left")
     handles = [Line2D([], [], color=style[r][0], marker=style[r][1], linewidth=1.6, markersize=5, label=lab)
                for r, lab in (("layer", "Conformal layer, α varied"),
-                              ("band", "Probability rule, band width varied"),
+                              ("band", "Probability band, the same share on every statement"),
                               ("marginal", "Marginal rule, α varied"))]
-    handles += [Line2D([], [], marker="o", color=INK, markerfacecolor="none", linestyle="none", markersize=9,
-                       label="Frozen setting"),
+    handles += [Line2D([], [], color=AQUA, marker="D", linestyle="none", markersize=5,
+                       label="H3's comparator, each statement at the layer's rate"),
+                Line2D([], [], marker="o", color=INK, markerfacecolor="none", linestyle="none", markersize=9,
+                       label="Frozen rule"),
                 Line2D([], [], marker="o", color=MUTED, markerfacecolor="white", linestyle="none", markersize=5,
-                       label="Some statements uncalibrated")]
-    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, handletextpad=0.4, columnspacing=1.0)
+                       label="Some statements uncalibrated"),
+                Line2D([], [], color=INK2, linewidth=0.7, linestyle=(0, (4, 3)), label="The layer's workload")]
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, handletextpad=0.4, columnspacing=1.0)
     fig.tight_layout()
     layer = next(p for p in curves["layer"] if frozen["layer"](p))
-    marginal_x = [1 - p["abstention_macro"] for p in curves["marginal"]]
+    band30 = next(p for p in curves["band"] if p["share"] == 0.30)
     low_alpha = next(p for p in curves["layer"] if p["alpha_pos"] == 0.05)
+    rules = post["workload"]
     save(fig, out, "fig10_risk_coverage",
-         "Risk-coverage curves on fold 10: each rule fitted on fold 9 at every setting of the grid "
-         "fixed before fold 10 was opened, then applied to fold 10. The x-axis is the share of "
-         "statement-by-record answers made automatically, 1 minus the macro abstention. (a) Selective "
-         "risk, the share of automated answers that are wrong; (b) coverage of positives (§5.1). Compare "
-         "the curves at the same x: that is the comparison H3 made at one workload, here across the range. "
-         f"At its frozen setting (ringed) the layer decides {1 - layer['abstention_macro']:.4f} of answers "
-         f"automatically, with selective risk {layer['selective_risk_macro']:.4f} and coverage {layer['coverage_macro']:.4f}. "
-         f"The marginal rule decides between {min(marginal_x):.4f} and {max(marginal_x):.4f} automatically across its α "
-         "values. The hollow layer point is α = 0.05, where "
-         f"{len(low_alpha['uncalibrated_pos'])} statements have too few calibration positives for a finite threshold; \"yes\" is then "
-         "in every one of their sets, so all their automated answers are \"yes\", which is why its risk is "
-         f"{low_alpha['selective_risk_macro']:.4f}. It stays in, as the grid "
-         "fixed. Risk is on a log scale. Macro = mean over the 18 statements.", tight=False)
+         "Selective risk (a) and coverage of positives (b) on fold 10, against the share of statement-by-record "
+         "answers made automatically. Each rule was fitted on fold 9 at every point of a grid fixed before fold 10 "
+         f"was opened: the layer at {len(curves['layer'])} pairs of levels, the marginal rule at "
+         f"{len(curves['marginal'])} levels, and a probability band that flags the same share of fold 9 records on "
+         "every statement. Ringed: the frozen layer, the marginal rule at H1's level, and H3's comparator, which "
+         "flags each statement at the layer's own rate and so lies off the band's curve. At the layer's workload "
+         "(dashed line) the grid points nearest it, the band at 0.30 of fold 9 and the marginal rule at α = 0.30, "
+         f"cover {band30['coverage_macro']:.4f} and {marginal30['coverage_macro']:.4f} against the layer's "
+         f"{layer['coverage_macro']:.4f}, with selective risk {band30['selective_risk_macro']:.4f} and "
+         f"{marginal30['selective_risk_macro']:.4f} against {layer['selective_risk_macro']:.4f} (a reading of grid "
+         "points made after the results). The layer does not add coverage there. It answers \"yes\" automatically "
+         f"({rules['layer']['automated_yes']} times, {rules['layer']['automated_yes_right']} of them right), and no "
+         "statement falls below 0.80, where one does under each of the other rules. The hollow layer point is "
+         f"α = 0.05, at which {len(low_alpha['uncalibrated_pos'])} statements have too few calibration positives for "
+         "a finite threshold. Risk on a log scale; macro over the 18 statements.", tight=False)
 
 
 def fig11_resplits(ev, out):
@@ -716,7 +761,7 @@ def main():
     fig7_scores(results, out)
     fig8_fold10_coverage(fold10, out)
     fig9_abstention_prauc(fold10, out)
-    fig10_risk_coverage(fold10, out)
+    fig10_risk_coverage(fold10, load(results, "posthoc_fold10.json"), out)
     fig11_resplits(fold10, out)
     fig12_conversion(load(results, "conversion_check.json"), load(results, "conversion_diagnosis.json"), out)
     fig13_georgia(load(results, "georgia_results.json"), out)
