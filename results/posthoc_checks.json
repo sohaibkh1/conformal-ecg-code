@@ -68,6 +68,7 @@
    "ISCAS"
   ]
  },
+ "near_zero_flagged": 0.9490268767377201,
  "fold10_likelihood": {
   "positives": 366,
   "listed_low": 133,

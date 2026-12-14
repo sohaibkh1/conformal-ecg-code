@@ -56,6 +56,9 @@ def main():
     keep = [j for j, n in enumerate(names) if n not in NEAR_ZERO]
     out["rho"] = {"all": evaluate.spearman_rho(abstention, pr_auc),
                   "without": evaluate.spearman_rho(abstention[keep], pr_auc[keep]), "left_out": list(NEAR_ZERO)}
+    # the share of fold 10 records the two flag on their own
+    near_zero = [names.index(n) for n in NEAR_ZERO]
+    out["near_zero_flagged"] = float(conformal.flagged(sets10)[:, near_zero].any(axis=1).mean())
 
     # fold 10's positives, and those the layer answered no, by the likelihood PTB-XL lists with each label
     records, statements = data.load_metadata(args.data_dir)

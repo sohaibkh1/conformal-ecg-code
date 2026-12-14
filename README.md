@@ -129,7 +129,7 @@ Every table and figure in the report is computed from the files in `results/`.
 | After the results: the sets the marginal rule gives the rare positives | `marginal_sets.json` | |
 | Each arm against the unweighted arm, pooled and split by split | `arm_differences.json` | |
 | Counts, network sizes, AUROC over the 44, Platt slopes, the layer's grid, fold 10 over Georgia's six, prevalence ratios | `description.json` | |
-| After the results: fold 10's positives among fold 9's, thresholds set by one positive, rho without LPFB and ISCAS, likelihoods of the missed positives, Georgia's repeated scores, the conversion on fold 10 alone, the selection's MCC margins | `posthoc_checks.json` | |
+| After the results: fold 10's positives among fold 9's, thresholds set by one positive, rho without LPFB and ISCAS and the share they flag alone, likelihoods of the missed positives, Georgia's repeated scores, the conversion on fold 10 alone, the selection's MCC margins | `posthoc_checks.json` | |
 
 The conversion check did not pass, so the transfer hypothesis (H4) is not judged. The Georgia figures are
 described, not validated.
