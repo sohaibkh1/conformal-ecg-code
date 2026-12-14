@@ -1,3 +1,6 @@
+# PyTorch ports of two networks from the PTB-XL benchmark's code (Strodthoff et al. 2021,
+# github.com/helme/ecg_ptbxl_benchmarking, commit cdbf4e66), resnet1d_wang from models/resnet1d.py and
+# xresnet1d101 from models/xresnet1d.py, built as its fastai_model builds them
 import sys
 
 import numpy as np

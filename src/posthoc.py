@@ -192,3 +192,37 @@ def coverage_change(layer, reference, variant, y, keep, columns):
     change = [(((b[:, j] != conformal.NO) & y[:, j] & keep[:, j]).sum()
                - ((a[:, j] != conformal.NO) & y[:, j] & keep[:, j]).sum()) / (y[:, j] & keep[:, j]).sum() for j in columns]
     return float(np.mean(change))
+
+
+# coverage by sex and by age group on fold 10, groups fixed before any coverage was computed
+
+AGE_CUTS = (60, 75)
+
+
+def age_sex_groups(sex, age, cuts=AGE_CUTS):
+    """Sex as PTB-XL codes it (0 male, 1 female); ages above 89 are stored as 300 and fall in the last group."""
+    return {"male": sex == 0, "female": sex == 1, "under 60": age < cuts[0],
+            "60 to 74": (age >= cuts[0]) & (age < cuts[1]), "75 and over": age >= cuts[1]}
+
+
+def group_row(sets, y, in_group):
+    """One rule's figures pooled over a group's rare positives, each positive counted once."""
+    positives = y & in_group[:, None]
+    negatives = ~y & in_group[:, None]
+    n_positives = int(positives.sum())
+    no = int(((sets == conformal.NO) & positives).sum())
+    false_yes = int(((sets == conformal.YES) & negatives).sum())
+    return {"records": int(in_group.sum()), "positives": n_positives, "coverage": 1 - no / n_positives,
+            "coverage_yes": int((conformal.contains_yes(sets) & positives).sum()) / n_positives,
+            "positives_no": no, "records_flagged": float(conformal.flagged(sets[in_group]).any(axis=1).mean()),
+            "false_yes": false_yes, "wrong": false_yes + no, "wrong_per_100": 100 * (false_yes + no) / int(in_group.sum())}
+
+
+# which set each rare positive receives
+
+SET_NAMES = {"empty": conformal.EMPTY, "yes": conformal.YES, "no": conformal.NO, "both": conformal.BOTH}
+
+
+def set_counts(sets, y):
+    """For each statement, how many of its positives got each kind of set."""
+    return {name: ((sets == code) & y).sum(0) for name, code in SET_NAMES.items()}

@@ -1,0 +1,364 @@
+{
+ "0.10": {
+  "q": [
+   0.03417154774069786,
+   0.07699380069971085,
+   0.06315194815397263,
+   0.014917311258614063,
+   0.027007346972823143,
+   0.015377220697700977,
+   0.030924487859010696,
+   0.0259903222322464,
+   0.021991964429616928,
+   0.00610399292781949,
+   0.019044555723667145,
+   0.012426442466676235,
+   0.02242705225944519,
+   0.001963747199624777,
+   0.017667299136519432,
+   0.017025578767061234,
+   0.0051440042443573475,
+   0.025815695524215698
+  ],
+  "per_statement": [
+   {
+    "statement": "ILMI",
+    "positives": 48,
+    "empty": 41,
+    "yes": 1,
+    "no": 6,
+    "both": 0
+   },
+   {
+    "statement": "LAO/LAE",
+    "positives": 42,
+    "empty": 18,
+    "yes": 0,
+    "no": 24,
+    "both": 0
+   },
+   {
+    "statement": "AMI",
+    "positives": 35,
+    "empty": 26,
+    "yes": 0,
+    "no": 9,
+    "both": 0
+   },
+   {
+    "statement": "ALMI",
+    "positives": 27,
+    "empty": 25,
+    "yes": 1,
+    "no": 1,
+    "both": 0
+   },
+   {
+    "statement": "ISCIN",
+    "positives": 22,
+    "empty": 19,
+    "yes": 0,
+    "no": 3,
+    "both": 0
+   },
+   {
+    "statement": "INJAS",
+    "positives": 22,
+    "empty": 21,
+    "yes": 0,
+    "no": 1,
+    "both": 0
+   },
+   {
+    "statement": "LMI",
+    "positives": 20,
+    "empty": 13,
+    "yes": 0,
+    "no": 7,
+    "both": 0
+   },
+   {
+    "statement": "DIG",
+    "positives": 18,
+    "empty": 15,
+    "yes": 0,
+    "no": 3,
+    "both": 0
+   },
+   {
+    "statement": "ISCIL",
+    "positives": 18,
+    "empty": 16,
+    "yes": 0,
+    "no": 2,
+    "both": 0
+   },
+   {
+    "statement": "LPFB",
+    "positives": 18,
+    "empty": 15,
+    "yes": 0,
+    "no": 3,
+    "both": 0
+   },
+   {
+    "statement": "ISCAS",
+    "positives": 17,
+    "empty": 16,
+    "yes": 0,
+    "no": 1,
+    "both": 0
+   },
+   {
+    "statement": "INJAL",
+    "positives": 14,
+    "empty": 13,
+    "yes": 0,
+    "no": 1,
+    "both": 0
+   },
+   {
+    "statement": "ISCLA",
+    "positives": 13,
+    "empty": 7,
+    "yes": 0,
+    "no": 6,
+    "both": 0
+   },
+   {
+    "statement": "RVH",
+    "positives": 12,
+    "empty": 11,
+    "yes": 0,
+    "no": 1,
+    "both": 0
+   },
+   {
+    "statement": "LNGQT",
+    "positives": 11,
+    "empty": 7,
+    "yes": 0,
+    "no": 4,
+    "both": 0
+   },
+   {
+    "statement": "ANEUR",
+    "positives": 10,
+    "empty": 9,
+    "yes": 0,
+    "no": 1,
+    "both": 0
+   },
+   {
+    "statement": "RAO/RAE",
+    "positives": 10,
+    "empty": 10,
+    "yes": 0,
+    "no": 0,
+    "both": 0
+   },
+   {
+    "statement": "EL",
+    "positives": 9,
+    "empty": 5,
+    "yes": 0,
+    "no": 4,
+    "both": 0
+   }
+  ],
+  "pooled": {
+   "empty": 287,
+   "yes": 2,
+   "no": 77,
+   "both": 0
+  },
+  "positives": 366,
+  "coverage_macro": 0.8027735669075537,
+  "coverage_yes_macro": 0.003215020576131687,
+  "empty_share_macro": 0.7995585463314221,
+  "abstention_macro": 0.09275563793636082,
+  "automated_yes": 2,
+  "statements_all_empty": 16
+ },
+ "0.30": {
+  "q": [
+   0.0017493398627266288,
+   0.01572440378367901,
+   0.010209820233285427,
+   0.0007961785886436701,
+   0.0033287627156823874,
+   0.0005466723232530057,
+   0.004520717076957226,
+   0.002047615358605981,
+   0.0021159551106393337,
+   0.0002756912144832313,
+   0.00121124810539186,
+   0.0003279304946772754,
+   0.0028126288671046495,
+   4.783317126566544e-05,
+   0.004176768474280834,
+   0.0011440025409683585,
+   0.0007277930271811783,
+   0.004837056156247854
+  ],
+  "per_statement": [
+   {
+    "statement": "ILMI",
+    "positives": 48,
+    "empty": 46,
+    "yes": 0,
+    "no": 2,
+    "both": 0
+   },
+   {
+    "statement": "LAO/LAE",
+    "positives": 42,
+    "empty": 31,
+    "yes": 0,
+    "no": 11,
+    "both": 0
+   },
+   {
+    "statement": "AMI",
+    "positives": 35,
+    "empty": 32,
+    "yes": 0,
+    "no": 3,
+    "both": 0
+   },
+   {
+    "statement": "ALMI",
+    "positives": 27,
+    "empty": 27,
+    "yes": 0,
+    "no": 0,
+    "both": 0
+   },
+   {
+    "statement": "ISCIN",
+    "positives": 22,
+    "empty": 20,
+    "yes": 0,
+    "no": 2,
+    "both": 0
+   },
+   {
+    "statement": "INJAS",
+    "positives": 22,
+    "empty": 22,
+    "yes": 0,
+    "no": 0,
+    "both": 0
+   },
+   {
+    "statement": "LMI",
+    "positives": 20,
+    "empty": 20,
+    "yes": 0,
+    "no": 0,
+    "both": 0
+   },
+   {
+    "statement": "DIG",
+    "positives": 18,
+    "empty": 17,
+    "yes": 0,
+    "no": 1,
+    "both": 0
+   },
+   {
+    "statement": "ISCIL",
+    "positives": 18,
+    "empty": 18,
+    "yes": 0,
+    "no": 0,
+    "both": 0
+   },
+   {
+    "statement": "LPFB",
+    "positives": 18,
+    "empty": 16,
+    "yes": 0,
+    "no": 2,
+    "both": 0
+   },
+   {
+    "statement": "ISCAS",
+    "positives": 17,
+    "empty": 17,
+    "yes": 0,
+    "no": 0,
+    "both": 0
+   },
+   {
+    "statement": "INJAL",
+    "positives": 14,
+    "empty": 14,
+    "yes": 0,
+    "no": 0,
+    "both": 0
+   },
+   {
+    "statement": "ISCLA",
+    "positives": 13,
+    "empty": 12,
+    "yes": 0,
+    "no": 1,
+    "both": 0
+   },
+   {
+    "statement": "RVH",
+    "positives": 12,
+    "empty": 12,
+    "yes": 0,
+    "no": 0,
+    "both": 0
+   },
+   {
+    "statement": "LNGQT",
+    "positives": 11,
+    "empty": 10,
+    "yes": 0,
+    "no": 1,
+    "both": 0
+   },
+   {
+    "statement": "ANEUR",
+    "positives": 10,
+    "empty": 9,
+    "yes": 0,
+    "no": 1,
+    "both": 0
+   },
+   {
+    "statement": "RAO/RAE",
+    "positives": 10,
+    "empty": 10,
+    "yes": 0,
+    "no": 0,
+    "both": 0
+   },
+   {
+    "statement": "EL",
+    "positives": 9,
+    "empty": 8,
+    "yes": 0,
+    "no": 1,
+    "both": 0
+   }
+  ],
+  "pooled": {
+   "empty": 341,
+   "yes": 0,
+   "no": 25,
+   "both": 0
+  },
+  "positives": 366,
+  "coverage_macro": 0.9430108471775139,
+  "coverage_yes_macro": 0.0,
+  "empty_share_macro": 0.9430108471775139,
+  "abstention_macro": 0.2954381629080424,
+  "automated_yes": 0,
+  "statements_all_empty": 18
+ }
+}

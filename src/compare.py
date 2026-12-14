@@ -85,6 +85,48 @@ def paired_bootstrap(oof_dir, first, second, n_resamples=N_BOOTSTRAP, seed=BOOTS
             "per_resample": {k: v for k, v in values.items()}}
 
 
+
+def against_reference(oof_dir, reference="unweighted", n_resamples=N_BOOTSTRAP, seed=BOOTSTRAP_SEED):
+    """Each arm minus the reference on the paired bootstrap's patient resamples: pooled macro PR-AUC, and the mean
+    of the four splits' values. A resample in which a split has a statement with no positive gives no split mean."""
+    pooled = {a: pool_arm(load_arm(oof_dir, a)) for a in arms.ARMS}
+    cols, _ = target_columns(load_arm(oof_dir, reference))
+    split = (pooled[reference]["strat_fold"] - 1) // 2
+    order, starts, counts = evaluate.patient_rows(pooled[reference]["patient_id"])
+    rng = np.random.default_rng(seed)
+
+    def split_mean(p, rows):
+        values = []
+        for k in range(len(arms.SPLITS)):
+            part = rows[split[rows] == k]
+            if (p["labels"][part][:, cols].sum(0) == 0).any():
+                return np.nan
+            values.append(macro_pr_auc(p["labels"][part], p["scores"][part], cols))
+        return float(np.mean(values))
+
+    everyone = np.arange(len(split))
+    observed = {a: {"pooled": macro_pr_auc(p["labels"], p["scores"], cols), "split_mean": split_mean(p, everyone)}
+                for a, p in pooled.items()}
+    draws = {a: {"pooled": [], "split_mean": []} for a in arms.ARMS}
+    for _ in range(n_resamples):
+        rows = evaluate.rows_of(rng.integers(0, len(counts), size=len(counts)), order, starts, counts)
+        for a, p in pooled.items():
+            draws[a]["pooled"].append(macro_pr_auc(p["labels"][rows], p["scores"][rows], cols))
+            draws[a]["split_mean"].append(split_mean(p, rows))
+    out = {"reference": reference, "seed": seed, "n_resamples": n_resamples, "observed": observed, "less_reference": {}}
+    for a in arms.ARMS:
+        if a == reference:
+            continue
+        out["less_reference"][a] = {}
+        for key in ("pooled", "split_mean"):
+            d = np.array(draws[a][key]) - np.array(draws[reference][key])
+            d = d[np.isfinite(d)]
+            low, high = np.percentile(d, [2.5, 97.5])
+            out["less_reference"][a][key] = {"observed": observed[a][key] - observed[reference][key],
+                                             "interval": [float(low), float(high)], "mean": float(d.mean()),
+                                             "resamples": int(len(d))}
+    return out
+
 def macro_mcc(oof_dir, pair):
     """Thresholds set on each split's inner fold, applied to its outer pair; MCC per statement on the pool."""
     out = {"arms": list(pair), "thresholds": {}, "outer_mcc": {}, "macro_mcc": {}}

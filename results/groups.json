@@ -1,0 +1,926 @@
+{
+ "seed": 20261105,
+ "resamples": 1000,
+ "age_cuts": [
+  60,
+  75
+ ],
+ "table": {
+  "layer": {
+   "all": {
+    "records": 2158,
+    "positives": 366,
+    "coverage": 0.9262295081967213,
+    "coverage_yes": 0.9262295081967213,
+    "positives_no": 27,
+    "records_flagged": 0.9569045412418906,
+    "false_yes": 338,
+    "wrong": 365,
+    "wrong_per_100": 16.91380908248378,
+    "patients": 1877,
+    "coverage_interval": [
+     0.9002638112973308,
+     0.9517434779058532
+    ],
+    "coverage_yes_interval": [
+     0.9002638112973308,
+     0.9517434779058532
+    ],
+    "records_flagged_interval": [
+     0.9479502533394749,
+     0.9648310967144841
+    ]
+   },
+   "male": {
+    "records": 1110,
+    "positives": 172,
+    "coverage": 0.936046511627907,
+    "coverage_yes": 0.936046511627907,
+    "positives_no": 11,
+    "records_flagged": 0.963963963963964,
+    "false_yes": 170,
+    "wrong": 181,
+    "wrong_per_100": 16.306306306306308,
+    "patients": 952,
+    "coverage_interval": [
+     0.8934853068280034,
+     0.9714406099518459
+    ],
+    "coverage_yes_interval": [
+     0.8934853068280034,
+     0.9714406099518459
+    ],
+    "records_flagged_interval": [
+     0.9521651048467624,
+     0.9742004339361454
+    ]
+   },
+   "female": {
+    "records": 1048,
+    "positives": 194,
+    "coverage": 0.9175257731958762,
+    "coverage_yes": 0.9175257731958762,
+    "positives_no": 16,
+    "records_flagged": 0.9494274809160306,
+    "false_yes": 168,
+    "wrong": 184,
+    "wrong_per_100": 17.557251908396946,
+    "patients": 925,
+    "coverage_interval": [
+     0.8795811518324608,
+     0.9513539753345579
+    ],
+    "coverage_yes_interval": [
+     0.8795811518324608,
+     0.9513539753345579
+    ],
+    "records_flagged_interval": [
+     0.9359592933439266,
+     0.9625841035357944
+    ]
+   },
+   "under 60": {
+    "records": 923,
+    "positives": 90,
+    "coverage": 0.8777777777777778,
+    "coverage_yes": 0.8777777777777778,
+    "positives_no": 11,
+    "records_flagged": 0.9154929577464789,
+    "false_yes": 85,
+    "wrong": 96,
+    "wrong_per_100": 10.400866738894909,
+    "patients": 816,
+    "coverage_interval": [
+     0.7926460734387564,
+     0.945054945054945
+    ],
+    "coverage_yes_interval": [
+     0.7926460734387564,
+     0.945054945054945
+    ],
+    "records_flagged_interval": [
+     0.896662231951718,
+     0.9323736469701263
+    ]
+   },
+   "60 to 74": {
+    "records": 706,
+    "positives": 128,
+    "coverage": 0.8984375,
+    "coverage_yes": 0.8984375,
+    "positives_no": 13,
+    "records_flagged": 0.9801699716713881,
+    "false_yes": 99,
+    "wrong": 112,
+    "wrong_per_100": 15.864022662889518,
+    "patients": 624,
+    "coverage_interval": [
+     0.8434733939000649,
+     0.9449630877293578
+    ],
+    "coverage_yes_interval": [
+     0.8434733939000649,
+     0.9449630877293578
+    ],
+    "records_flagged_interval": [
+     0.9696069114637037,
+     0.9899284193334987
+    ]
+   },
+   "75 and over": {
+    "records": 529,
+    "positives": 148,
+    "coverage": 0.9797297297297297,
+    "coverage_yes": 0.9797297297297297,
+    "positives_no": 3,
+    "records_flagged": 0.998109640831758,
+    "false_yes": 154,
+    "wrong": 157,
+    "wrong_per_100": 29.678638941398866,
+    "patients": 441,
+    "coverage_interval": [
+     0.9545454545454546,
+     1.0
+    ],
+    "coverage_yes_interval": [
+     0.9545454545454546,
+     1.0
+    ],
+    "records_flagged_interval": [
+     0.9940348906560637,
+     1.0
+    ]
+   }
+  },
+  "marginal": {
+   "all": {
+    "records": 2158,
+    "positives": 366,
+    "coverage": 0.7896174863387978,
+    "coverage_yes": 0.00546448087431694,
+    "positives_no": 77,
+    "records_flagged": 0.5157553290083411,
+    "false_yes": 0,
+    "wrong": 77,
+    "wrong_per_100": 3.568118628359592,
+    "patients": 1877,
+    "coverage_interval": [
+     0.7459348294309733,
+     0.8305096516007533
+    ],
+    "coverage_yes_interval": [
+     0.0,
+     0.014326647564469915
+    ],
+    "records_flagged_interval": [
+     0.4927972383318348,
+     0.5374368955539433
+    ]
+   },
+   "male": {
+    "records": 1110,
+    "positives": 172,
+    "coverage": 0.7790697674418605,
+    "coverage_yes": 0.005813953488372093,
+    "positives_no": 38,
+    "records_flagged": 0.4900900900900901,
+    "false_yes": 0,
+    "wrong": 38,
+    "wrong_per_100": 3.4234234234234235,
+    "patients": 952,
+    "coverage_interval": [
+     0.7169756789180937,
+     0.8407679502026636
+    ],
+    "coverage_yes_interval": [
+     0.0,
+     0.019736842105263157
+    ],
+    "records_flagged_interval": [
+     0.4574468085106383,
+     0.5212415704146673
+    ]
+   },
+   "female": {
+    "records": 1048,
+    "positives": 194,
+    "coverage": 0.7989690721649485,
+    "coverage_yes": 0.005154639175257732,
+    "positives_no": 39,
+    "records_flagged": 0.5429389312977099,
+    "false_yes": 0,
+    "wrong": 39,
+    "wrong_per_100": 3.7213740458015265,
+    "patients": 925,
+    "coverage_interval": [
+     0.7368220678600054,
+     0.8604709013074163
+    ],
+    "coverage_yes_interval": [
+     0.0,
+     0.018637185431429153
+    ],
+    "records_flagged_interval": [
+     0.5092449626034277,
+     0.5728974380390536
+    ]
+   },
+   "under 60": {
+    "records": 923,
+    "positives": 90,
+    "coverage": 0.7333333333333334,
+    "coverage_yes": 0.0,
+    "positives_no": 24,
+    "records_flagged": 0.3076923076923077,
+    "false_yes": 0,
+    "wrong": 24,
+    "wrong_per_100": 2.600216684723727,
+    "patients": 816,
+    "coverage_interval": [
+     0.6363368983957219,
+     0.8269489247311828
+    ],
+    "coverage_yes_interval": [
+     0.0,
+     0.0
+    ],
+    "records_flagged_interval": [
+     0.27460403748690504,
+     0.3399873621122427
+    ]
+   },
+   "60 to 74": {
+    "records": 706,
+    "positives": 128,
+    "coverage": 0.734375,
+    "coverage_yes": 0.0,
+    "positives_no": 34,
+    "records_flagged": 0.5623229461756374,
+    "false_yes": 0,
+    "wrong": 34,
+    "wrong_per_100": 4.81586402266289,
+    "patients": 624,
+    "coverage_interval": [
+     0.6513761467889908,
+     0.8047316028225806
+    ],
+    "coverage_yes_interval": [
+     0.0,
+     0.0
+    ],
+    "records_flagged_interval": [
+     0.5197166184882219,
+     0.6019587060669012
+    ]
+   },
+   "75 and over": {
+    "records": 529,
+    "positives": 148,
+    "coverage": 0.8716216216216216,
+    "coverage_yes": 0.013513513513513514,
+    "positives_no": 19,
+    "records_flagged": 0.8166351606805293,
+    "false_yes": 0,
+    "wrong": 19,
+    "wrong_per_100": 3.5916824196597354,
+    "patients": 441,
+    "coverage_interval": [
+     0.8026943835385394,
+     0.9230902777777779
+    ],
+    "coverage_yes_interval": [
+     0.0,
+     0.03521751073818799
+    ],
+    "records_flagged_interval": [
+     0.7812936593466778,
+     0.8495259486607143
+    ]
+   }
+  }
+ },
+ "differences": {
+  "layer": {
+   "male minus female": {
+    "coverage": [
+     0.018520738432030726,
+     -0.038517011017710566,
+     0.07194474826068073
+    ],
+    "coverage_yes": [
+     0.018520738432030726,
+     -0.038517011017710566,
+     0.07194474826068073
+    ],
+    "records_flagged": [
+     0.014536483047933424,
+     -0.003377918969762769,
+     0.03165508166183121
+    ]
+   },
+   "60 to 74 minus under 60": {
+    "coverage": [
+     0.020659722222222232,
+     -0.06615619936240673,
+     0.11758216388336225
+    ],
+    "coverage_yes": [
+     0.020659722222222232,
+     -0.06615619936240673,
+     0.11758216388336214
+    ],
+    "records_flagged": [
+     0.06467701392490921,
+     0.044204602220410574,
+     0.08697419337493387
+    ]
+   },
+   "75 and over minus under 60": {
+    "coverage": [
+     0.10195195195195195,
+     0.02884073163678428,
+     0.18850164501995711
+    ],
+    "coverage_yes": [
+     0.10195195195195195,
+     0.02884073163678428,
+     0.18850164501995711
+    ],
+    "records_flagged": [
+     0.08261668308527914,
+     0.06541789929415853,
+     0.10089756492581363
+    ]
+   },
+   "75 and over minus 60 to 74": {
+    "coverage": [
+     0.08129222972972971,
+     0.026100674059578166,
+     0.14041809277851533
+    ],
+    "coverage_yes": [
+     0.08129222972972971,
+     0.026100674059578166,
+     0.14041809277851522
+    ],
+    "records_flagged": [
+     0.01793966916036993,
+     0.006939642379202471,
+     0.028915368934271674
+    ]
+   }
+  },
+  "marginal": {
+   "male minus female": {
+    "coverage": [
+     -0.019899304723087985,
+     -0.10991927426781882,
+     0.062185996247749384
+    ],
+    "coverage_yes": [
+     0.0006593143131143611,
+     -0.01604493703639814,
+     0.017343560962494956
+    ],
+    "records_flagged": [
+     -0.05284884120761979,
+     -0.09814363302191018,
+     -0.007796467482023146
+    ]
+   },
+   "60 to 74 minus under 60": {
+    "coverage": [
+     0.0010416666666666075,
+     -0.12301545927298947,
+     0.12271609349773284
+    ],
+    "coverage_yes": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "records_flagged": [
+     0.2546306384833297,
+     0.20286322633802445,
+     0.3041421076654591
+    ]
+   },
+   "75 and over minus under 60": {
+    "coverage": [
+     0.1382882882882882,
+     0.023338314697415895,
+     0.2480280458942303
+    ],
+    "coverage_yes": [
+     0.013513513513513514,
+     0.0,
+     0.03521751073818799
+    ],
+    "records_flagged": [
+     0.5089428529882216,
+     0.4582233275080338,
+     0.5580269681372972
+    ]
+   },
+   "75 and over minus 60 to 74": {
+    "coverage": [
+     0.1372466216216216,
+     0.045569059302369944,
+     0.24211522604567137
+    ],
+    "coverage_yes": [
+     0.013513513513513514,
+     0.0,
+     0.03521751073818799
+    ],
+    "records_flagged": [
+     0.25431221450489194,
+     0.20289111876560853,
+     0.3103020772215065
+    ]
+   }
+  }
+ },
+ "misses": {
+  "layer": {
+   "male": {
+    "answered_no": 11,
+    "expected_by_share": 12.688524590163935,
+    "expected_by_mix": 13.173322510822508,
+    "coverage_at_overall_mix": 0.937049180327869
+   },
+   "female": {
+    "answered_no": 16,
+    "expected_by_share": 14.311475409836065,
+    "expected_by_mix": 13.826677489177488,
+    "coverage_at_overall_mix": 0.9100726788984096
+   },
+   "under 60": {
+    "answered_no": 11,
+    "expected_by_share": 6.639344262295082,
+    "expected_by_mix": 6.185407647907647,
+    "coverage_at_overall_mix": 0.8546666903224281
+   },
+   "60 to 74": {
+    "answered_no": 13,
+    "expected_by_share": 9.442622950819672,
+    "expected_by_mix": 10.184493746993747,
+    "coverage_at_overall_mix": 0.9050965870961557
+   },
+   "75 and over": {
+    "answered_no": 3,
+    "expected_by_share": 10.918032786885245,
+    "expected_by_mix": 10.630098605098606,
+    "coverage_at_overall_mix": 0.9790248003362759
+   }
+  },
+  "marginal": {
+   "male": {
+    "answered_no": 38,
+    "expected_by_share": 36.185792349726775,
+    "expected_by_mix": 35.86352487381899,
+    "coverage_at_overall_mix": 0.769782248716675
+   },
+   "female": {
+    "answered_no": 39,
+    "expected_by_share": 40.814207650273225,
+    "expected_by_mix": 41.136475126181004,
+    "coverage_at_overall_mix": 0.8001634475975175
+   },
+   "under 60": {
+    "answered_no": 24,
+    "expected_by_share": 18.934426229508198,
+    "expected_by_mix": 20.2412722898017,
+    "coverage_at_overall_mix": 0.7524684786979869
+   },
+   "60 to 74": {
+    "answered_no": 34,
+    "expected_by_share": 26.92896174863388,
+    "expected_by_mix": 28.253471310824253,
+    "coverage_at_overall_mix": 0.7636468219729652
+   },
+   "75 and over": {
+    "answered_no": 19,
+    "expected_by_share": 31.136612021857925,
+    "expected_by_mix": 28.505256399374044,
+    "coverage_at_overall_mix": 0.8663279950165196
+   }
+  }
+ },
+ "per_statement": [
+  {
+   "statement": "ILMI",
+   "male": {
+    "positives": 25,
+    "answered_no": 2
+   },
+   "female": {
+    "positives": 23,
+    "answered_no": 1
+   },
+   "under 60": {
+    "positives": 7,
+    "answered_no": 2
+   },
+   "60 to 74": {
+    "positives": 19,
+    "answered_no": 1
+   },
+   "75 and over": {
+    "positives": 22,
+    "answered_no": 0
+   }
+  },
+  {
+   "statement": "LAO/LAE",
+   "male": {
+    "positives": 20,
+    "answered_no": 0
+   },
+   "female": {
+    "positives": 22,
+    "answered_no": 4
+   },
+   "under 60": {
+    "positives": 11,
+    "answered_no": 1
+   },
+   "60 to 74": {
+    "positives": 16,
+    "answered_no": 1
+   },
+   "75 and over": {
+    "positives": 15,
+    "answered_no": 2
+   }
+  },
+  {
+   "statement": "AMI",
+   "male": {
+    "positives": 21,
+    "answered_no": 2
+   },
+   "female": {
+    "positives": 14,
+    "answered_no": 1
+   },
+   "under 60": {
+    "positives": 12,
+    "answered_no": 1
+   },
+   "60 to 74": {
+    "positives": 12,
+    "answered_no": 2
+   },
+   "75 and over": {
+    "positives": 11,
+    "answered_no": 0
+   }
+  },
+  {
+   "statement": "ALMI",
+   "male": {
+    "positives": 18,
+    "answered_no": 1
+   },
+   "female": {
+    "positives": 9,
+    "answered_no": 4
+   },
+   "under 60": {
+    "positives": 6,
+    "answered_no": 2
+   },
+   "60 to 74": {
+    "positives": 8,
+    "answered_no": 2
+   },
+   "75 and over": {
+    "positives": 13,
+    "answered_no": 1
+   }
+  },
+  {
+   "statement": "ISCIN",
+   "male": {
+    "positives": 12,
+    "answered_no": 1
+   },
+   "female": {
+    "positives": 10,
+    "answered_no": 1
+   },
+   "under 60": {
+    "positives": 7,
+    "answered_no": 1
+   },
+   "60 to 74": {
+    "positives": 8,
+    "answered_no": 1
+   },
+   "75 and over": {
+    "positives": 7,
+    "answered_no": 0
+   }
+  },
+  {
+   "statement": "INJAS",
+   "male": {
+    "positives": 4,
+    "answered_no": 0
+   },
+   "female": {
+    "positives": 18,
+    "answered_no": 1
+   },
+   "under 60": {
+    "positives": 2,
+    "answered_no": 0
+   },
+   "60 to 74": {
+    "positives": 8,
+    "answered_no": 1
+   },
+   "75 and over": {
+    "positives": 12,
+    "answered_no": 0
+   }
+  },
+  {
+   "statement": "LMI",
+   "male": {
+    "positives": 6,
+    "answered_no": 2
+   },
+   "female": {
+    "positives": 14,
+    "answered_no": 2
+   },
+   "under 60": {
+    "positives": 4,
+    "answered_no": 1
+   },
+   "60 to 74": {
+    "positives": 10,
+    "answered_no": 3
+   },
+   "75 and over": {
+    "positives": 6,
+    "answered_no": 0
+   }
+  },
+  {
+   "statement": "DIG",
+   "male": {
+    "positives": 4,
+    "answered_no": 0
+   },
+   "female": {
+    "positives": 14,
+    "answered_no": 1
+   },
+   "under 60": {
+    "positives": 2,
+    "answered_no": 0
+   },
+   "60 to 74": {
+    "positives": 6,
+    "answered_no": 1
+   },
+   "75 and over": {
+    "positives": 10,
+    "answered_no": 0
+   }
+  },
+  {
+   "statement": "ISCIL",
+   "male": {
+    "positives": 6,
+    "answered_no": 1
+   },
+   "female": {
+    "positives": 12,
+    "answered_no": 0
+   },
+   "under 60": {
+    "positives": 5,
+    "answered_no": 1
+   },
+   "60 to 74": {
+    "positives": 6,
+    "answered_no": 0
+   },
+   "75 and over": {
+    "positives": 7,
+    "answered_no": 0
+   }
+  },
+  {
+   "statement": "LPFB",
+   "male": {
+    "positives": 11,
+    "answered_no": 0
+   },
+   "female": {
+    "positives": 7,
+    "answered_no": 0
+   },
+   "under 60": {
+    "positives": 11,
+    "answered_no": 0
+   },
+   "60 to 74": {
+    "positives": 3,
+    "answered_no": 0
+   },
+   "75 and over": {
+    "positives": 4,
+    "answered_no": 0
+   }
+  },
+  {
+   "statement": "ISCAS",
+   "male": {
+    "positives": 9,
+    "answered_no": 0
+   },
+   "female": {
+    "positives": 8,
+    "answered_no": 0
+   },
+   "under 60": {
+    "positives": 6,
+    "answered_no": 0
+   },
+   "60 to 74": {
+    "positives": 4,
+    "answered_no": 0
+   },
+   "75 and over": {
+    "positives": 7,
+    "answered_no": 0
+   }
+  },
+  {
+   "statement": "INJAL",
+   "male": {
+    "positives": 2,
+    "answered_no": 0
+   },
+   "female": {
+    "positives": 12,
+    "answered_no": 0
+   },
+   "under 60": {
+    "positives": 1,
+    "answered_no": 0
+   },
+   "60 to 74": {
+    "positives": 4,
+    "answered_no": 0
+   },
+   "75 and over": {
+    "positives": 9,
+    "answered_no": 0
+   }
+  },
+  {
+   "statement": "ISCLA",
+   "male": {
+    "positives": 9,
+    "answered_no": 0
+   },
+   "female": {
+    "positives": 4,
+    "answered_no": 0
+   },
+   "under 60": {
+    "positives": 3,
+    "answered_no": 0
+   },
+   "60 to 74": {
+    "positives": 3,
+    "answered_no": 0
+   },
+   "75 and over": {
+    "positives": 7,
+    "answered_no": 0
+   }
+  },
+  {
+   "statement": "RVH",
+   "male": {
+    "positives": 10,
+    "answered_no": 1
+   },
+   "female": {
+    "positives": 2,
+    "answered_no": 0
+   },
+   "under 60": {
+    "positives": 4,
+    "answered_no": 1
+   },
+   "60 to 74": {
+    "positives": 3,
+    "answered_no": 0
+   },
+   "75 and over": {
+    "positives": 5,
+    "answered_no": 0
+   }
+  },
+  {
+   "statement": "LNGQT",
+   "male": {
+    "positives": 4,
+    "answered_no": 0
+   },
+   "female": {
+    "positives": 7,
+    "answered_no": 0
+   },
+   "under 60": {
+    "positives": 5,
+    "answered_no": 0
+   },
+   "60 to 74": {
+    "positives": 4,
+    "answered_no": 0
+   },
+   "75 and over": {
+    "positives": 2,
+    "answered_no": 0
+   }
+  },
+  {
+   "statement": "ANEUR",
+   "male": {
+    "positives": 6,
+    "answered_no": 1
+   },
+   "female": {
+    "positives": 4,
+    "answered_no": 0
+   },
+   "under 60": {
+    "positives": 2,
+    "answered_no": 0
+   },
+   "60 to 74": {
+    "positives": 4,
+    "answered_no": 1
+   },
+   "75 and over": {
+    "positives": 4,
+    "answered_no": 0
+   }
+  },
+  {
+   "statement": "RAO/RAE",
+   "male": {
+    "positives": 4,
+    "answered_no": 0
+   },
+   "female": {
+    "positives": 6,
+    "answered_no": 0
+   },
+   "under 60": {
+    "positives": 1,
+    "answered_no": 0
+   },
+   "60 to 74": {
+    "positives": 5,
+    "answered_no": 0
+   },
+   "75 and over": {
+    "positives": 4,
+    "answered_no": 0
+   }
+  },
+  {
+   "statement": "EL",
+   "male": {
+    "positives": 1,
+    "answered_no": 0
+   },
+   "female": {
+    "positives": 8,
+    "answered_no": 1
+   },
+   "under 60": {
+    "positives": 1,
+    "answered_no": 1
+   },
+   "60 to 74": {
+    "positives": 5,
+    "answered_no": 0
+   },
+   "75 and over": {
+    "positives": 3,
+    "answered_no": 0
+   }
+  }
+ ]
+}

@@ -16,14 +16,25 @@ from scipy.stats import betabinom
 
 from src import conformal, data, resample, signals
 
-INK, INK2, MUTED = "#0b0b0b", "#52514e", "#898781"
-GRID, AXIS, RECESSIVE = "#e1e0d9", "#c3c2b7", "#c3c2b7"
-BLUE, ORANGE, AQUA = "#2a78d6", "#eb6834", "#1baf7a"
-RULE_STYLE = {"layer": (BLUE, "o", "Conformal layer"),
-              "probability": (AQUA, "D", "Probability rule"),
-              "marginal": (ORANGE, "s", "Marginal rule")}
-ARM_NAMES = {"unweighted": "Unweighted", "class_weights": "Class weights", "focal": "Focal loss",
+# greens, indigo and charcoal, with gold for a mark that was missed; every series also has its own marker
+INK, INK2, MUTED = "#0b0b0b", "#4a5250", "#8a9592"
+GRID, AXIS, RECESSIVE = "#e3e8e6", "#c9d1ce", "#c9d1ce"
+GREEN, INDIGO, CHARCOAL, GOLD = "#13866f", "#5b6fc2", "#3f4a48", "#c99700"
+RULE_STYLE = {"layer": (GREEN, "o", "Conformal layer"),
+              "probability": (INDIGO, "D", "Probability rule"),
+              "marginal": (CHARCOAL, "s", "Marginal rule")}
+ARM_NAMES = {"unweighted": "Untreated", "class_weights": "Class weights", "focal": "Focal loss",
              "oversampling": "Oversampling"}
+# short forms of PTB-XL's descriptions (scp_statements.csv) of the 18 rare statements
+STATEMENT_NAMES = {"ILMI": "inferolateral infarction", "LAO/LAE": "left atrial overload",
+                   "AMI": "anterior infarction", "ALMI": "anterolateral infarction",
+                   "ISCIN": "ischaemic, inferior leads", "INJAS": "injury, anteroseptal leads",
+                   "LMI": "lateral infarction", "DIG": "digitalis effect",
+                   "ISCIL": "ischaemic, inferolateral leads", "LPFB": "left posterior fascicular block",
+                   "ISCAS": "ischaemic, anteroseptal leads", "INJAL": "injury, anterolateral leads",
+                   "ISCLA": "ischaemic, lateral leads", "RVH": "right ventricular hypertrophy",
+                   "LNGQT": "long QT interval", "ANEUR": "ventricular aneurysm pattern",
+                   "RAO/RAE": "right atrial overload", "EL": "electrolytes or drug"}
 # inches; 6.5 is the report's text width on A4 with 2 cm margins
 SINGLE, FULL = 4.6, 6.5
 NO_DATE = {"pdf": {"CreationDate": None, "ModDate": None}, "png": {}}
@@ -85,7 +96,7 @@ def fig1_counts(cache, out):
     order = np.argsort(-counts, kind="stable")
     fig, ax = plt.subplots(figsize=(FULL, 3.4))
     x = np.arange(len(order))
-    ax.bar(x, counts[order], width=0.8, color=[BLUE if names[i] in targets else RECESSIVE for i in order],
+    ax.bar(x, counts[order], width=0.8, color=[GREEN if names[i] in targets else RECESSIVE for i in order],
            edgecolor="white", linewidth=0.6)
     ax.set_yscale("log")
     ax.axhline(data.MAX_RECORDS, color=INK2, linewidth=0.8, linestyle=(0, (4, 3)))
@@ -94,7 +105,7 @@ def fig1_counts(cache, out):
     ax.set_xlim(-0.7, len(order) - 0.3)
     ax.set_ylabel("Records (log scale)")
     ax.grid(axis="x", visible=False)
-    ax.bar([0], [0], color=BLUE, label="The 18 rare targets")
+    ax.bar([0], [0], color=GREEN, label="The 18 rare targets")
     ax.bar([0], [0], color=RECESSIVE, label="Other diagnostic statements")
     ax.legend(loc="upper right", bbox_to_anchor=(1.0, 0.92))
     ratio = counts.max() / counts.min()
@@ -113,8 +124,8 @@ def fig2_coverage(fold10, out):
     fig, ax = plt.subplots(figsize=(SINGLE, 3.0))
     ax.axhline(0.90, color=INK2, linewidth=0.8, linestyle=(0, (4, 3)))
     ax.text(50, 0.897, "90% target", ha="right", va="top", color=INK2)
-    ax.plot(n, expected, color=BLUE, linewidth=2, label="Expected coverage, rank/(n + 1)")
-    ax.plot(n, fifth, color=ORANGE, linewidth=2, label="5th percentile (Table A.1)")
+    ax.plot(n, expected, color=GREEN, linewidth=2, label="Expected coverage, rank/(n + 1)")
+    ax.plot(n, fifth, color=INDIGO, linewidth=2, label="5th percentile (Table A.1)")
     for k in fold9_counts:
         ax.plot([k, k], [0.70, 0.715], color=INK2, linewidth=1)
     ax.text(21.6, 0.718, "fold 9 counts", color=INK2, va="bottom")
@@ -135,17 +146,20 @@ def fig3_arms(arm_results, out):
     # per split values to four decimals, as reported
     splits = {a: [round(v[f"S{s}"], 4) for s in range(1, 5)] for a, v in arm_results["ranking"]["per_split_outer"].items()}
     arms = sorted(ARM_NAMES, key=lambda a: pooled[a])
-    fig, ax = plt.subplots(figsize=(SINGLE, 2.6))
+    fig, ax = plt.subplots(figsize=(FULL, 1.55))
     for i, arm in enumerate(arms):
         ax.scatter(splits[arm], [i] * 4, s=22, facecolor="white", edgecolor=INK2, linewidth=1,
-                   zorder=3, label="Each outer split" if i == 0 else None)
-        ax.scatter([pooled[arm]], [i], s=40, color=BLUE, zorder=4, label="Pooled over the four" if i == 0 else None)
-        ax.text(pooled[arm] - 0.002, i + 0.22, f"{pooled[arm]:.4f}", ha="center", color=INK)
+                   zorder=3, label="Each of the four splits" if i == 0 else None)
+        ax.plot([np.mean(splits[arm])] * 2, [i - 0.3, i + 0.3], color=INK, linewidth=1.4, zorder=2,
+                label="Mean of the splits" if i == 0 else None)
+        ax.scatter([pooled[arm]], [i], s=40, color=GREEN, zorder=4, label="The four splits pooled" if i == 0 else None)
+        ax.text(pooled[arm] - 0.0012, i, f"{pooled[arm]:.4f}", ha="right", va="center", color=INK)
     ax.set_yticks(range(len(arms)), [ARM_NAMES[a] for a in arms])
-    ax.set_ylim(-0.6, len(arms) - 0.3)
-    ax.set_xlabel("Macro PR-AUC over the 18, outer folds")
+    ax.set_ylim(-0.6, len(arms) - 0.4)
+    ax.set_xlim(0.228, 0.316)
+    ax.set_xlabel("Macro PR-AUC over the 18 rare diagnoses, out-of-fold scores of folds 1 to 8")
     ax.grid(axis="y", visible=False)
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 0.98), ncol=3)
     spread = max(pooled.values()) - min(pooled.values())
     means = [np.mean(splits[a]) for a in arms]
     save(fig, out, "fig3_arms",
@@ -162,7 +176,7 @@ def fig4_seeds(seeds_file, arm_results, out):
     for i, arm in enumerate(arms):
         vals = [seeds[arm][k] for k in range(1, 6)]
         ax.plot([min(vals), max(vals)], [i, i], color=RECESSIVE, linewidth=4, solid_capstyle="round", zorder=2)
-        ax.scatter(vals, [i] * 5, s=22, color=BLUE, zorder=3, label="Training seeds 1-5" if i == 0 else None)
+        ax.scatter(vals, [i] * 5, s=22, color=GREEN, zorder=3, label="Training seeds 1-5" if i == 0 else None)
         ax.scatter([seeds[arm][0]], [i], s=28, marker="D", facecolor="white", edgecolor=INK2,
                    linewidth=1, zorder=3, label="Seed 0, the ladder fit" if i == 0 else None)
         ax.text(max(vals + [seeds[arm][0]]) + 0.0012, i, f"range {max(vals) - min(vals):.4f}", va="center", color=INK2)
@@ -185,7 +199,7 @@ def fig5_search(trials, selected, out):
     # six decimals, as the trial values are reported
     vals = np.array([round(t["best_metric"], 6) for t in trials])
     fig, ax = plt.subplots(figsize=(SINGLE, 2.7))
-    ax.bar(x, vals, width=0.75, color=[BLUE if k == selected else RECESSIVE for k in x], edgecolor="white", linewidth=0.6)
+    ax.bar(x, vals, width=0.75, color=[GREEN if k == selected else RECESSIVE for k in x], edgecolor="white", linewidth=0.6)
     ax.axhline(np.median(vals), color=INK2, linewidth=0.8, linestyle=(0, (4, 3)))
     ax.text(19.8, np.median(vals), f" median\n {np.median(vals):.3f}", ha="left", va="center", color=INK2, clip_on=False)
     ax.text(selected, vals[selected] + 0.003, f"trial {selected}\n{vals[selected]:.4f}", ha="center", va="bottom", color=INK)
@@ -207,7 +221,7 @@ def fig6_abstention(results, out):
     highlight = {"LPFB", "ISCAS"}
     fig, ax = plt.subplots(figsize=(FULL, 4.6))
     y = np.arange(len(names))
-    ax.barh(y, rate, height=0.7, color=[ORANGE if n in highlight else BLUE for n in names], edgecolor="white", linewidth=0.6)
+    ax.barh(y, rate, height=0.7, color=[INDIGO if n in highlight else GREEN for n in names], edgecolor="white", linewidth=0.6)
     for i, r in enumerate(rate):
         ax.text(r + 0.01, i, f"{r:.2f}", va="center", color=INK2)
     ax.set_yticks(y, [f"{n} ({int(k)})" for n, k in zip(names, layer.n_pos)])
@@ -216,8 +230,8 @@ def fig6_abstention(results, out):
     ax.set_xlabel("Share of fold 9 records flagged")
     ax.set_ylabel("Statement (fold 9 positives)")
     ax.grid(axis="y", visible=False)
-    ax.barh([0], [0], color=BLUE, label="Other statements")
-    ax.barh([0], [0], color=ORANGE, label="Lowest positive scored near 2e-6")
+    ax.barh([0], [0], color=GREEN, label="Other statements")
+    ax.barh([0], [0], color=INDIGO, label="Lowest positive scored near 2e-6")
     ax.legend(loc="lower right")
     save(fig, out, "fig6_abstention",
          f"Abstention of the frozen layer per statement on fold 9 (2,146 records), mean "
@@ -234,8 +248,8 @@ def fig7_scores(results, out):
     for j, name in enumerate(names):
         pos = np.sort(s9[y9[:, j], j])
         jitter = rng.uniform(-0.18, 0.18, len(pos))
-        ax.scatter(pos[1:], j + jitter[1:], s=9, color=BLUE, alpha=0.8, linewidth=0, zorder=3)
-        ax.scatter(pos[:1], [j], s=22, color=ORANGE, zorder=4, linewidth=0)
+        ax.scatter(pos[1:], j + jitter[1:], s=9, color=GREEN, alpha=0.8, linewidth=0, zorder=3)
+        ax.scatter(pos[:1], [j], s=22, color=INDIGO, zorder=4, linewidth=0)
         t = 1.0 - layer.q_pos[j]
         ax.plot([t, t], [j - 0.35, j + 0.35], color=INK, linewidth=1.2, zorder=5)
     ax.set_xscale("log")
@@ -243,8 +257,8 @@ def fig7_scores(results, out):
     ax.invert_yaxis()
     ax.set_xlabel("Raw score of each fold 9 positive (log scale)")
     ax.grid(axis="y", visible=False)
-    ax.scatter([], [], s=9, color=BLUE, label="Fold 9 positive")
-    ax.scatter([], [], s=22, color=ORANGE, label="Lowest-scored positive")
+    ax.scatter([], [], s=9, color=GREEN, label="Fold 9 positive")
+    ax.scatter([], [], s=22, color=INDIGO, label="Lowest-scored positive")
     ax.plot([], [], color=INK, linewidth=1.2, label="Positive threshold: \"yes\" at or above")
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3)
     save(fig, out, "fig7_scores",
@@ -259,38 +273,62 @@ def fig7_scores(results, out):
 def fig8_fold10_coverage(ev, out):
     rows = ev["statements"]
     n = len(rows)
-    fig, ax = plt.subplots(figsize=(FULL, 6.0))
+    fig, (ax, axb) = plt.subplots(1, 2, figsize=(FULL, 3.75), sharey=True,
+                                  gridspec_kw={"width_ratios": [2.9, 1.0], "wspace": 0.06})
+    fig.subplots_adjust(left=0.375, right=0.975)
     y = np.arange(n)
-    dodge = {"layer": -0.24, "probability": 0.0, "marginal": 0.24}
+    # the layer is a ring and the probability rule a small diamond on the same line, so a diamond inside a ring
+    # reads as equal coverage; the marginal rule sits just below
+    dodge = {"layer": 0.0, "probability": 0.0, "marginal": 0.28}
+    marker = {"layer": dict(s=46, facecolor="white", linewidth=1.3),
+              "probability": dict(s=13, edgecolor="none"),
+              "marginal": dict(s=18, edgecolor="none")}
     for j, r in enumerate(rows):
-        ax.plot([r["fifth_percentile"]] * 2, [j - 0.42, j + 0.42], color=INK, linewidth=1.6,
+        ax.plot([r["fifth_percentile"]] * 2, [j - 0.4, j + 0.4], color=INK, linewidth=1.6,
                 solid_capstyle="butt", zorder=3)
-    for rule in ("layer", "probability", "marginal"):
+    for rule, z in (("layer", 4), ("probability", 5), ("marginal", 4)):
         c, mk, lab = RULE_STYLE[rule]
         v = np.array([r[f"{rule}.coverage"][0] for r in rows])
-        ax.scatter(v, y + dodge[rule], s=30, marker=mk, color=c, edgecolor="white", linewidth=0.6, zorder=4, label=lab)
+        kw = dict(marker[rule], edgecolor=c) if rule == "layer" else dict(marker[rule], color=c)
+        ax.scatter(v, y + dodge[rule], marker=mk, zorder=z, label=lab, **kw)
     # the macro row, with its bootstrap interval
-    ym = n + 1.2
-    for rule in ("layer", "probability", "marginal"):
+    ym = n + 1.1
+    for rule, off in (("layer", -0.32), ("probability", 0.0), ("marginal", 0.32)):
         c, mk, _ = RULE_STYLE[rule]
         v, lo, hi = ev["macro"][f"{rule}.coverage.macro"]
-        ax.plot([lo, hi], [ym + dodge[rule] * 1.6] * 2, color=c, linewidth=2, solid_capstyle="round")
-        ax.scatter([v], [ym + dodge[rule] * 1.6], s=34, marker=mk, color=c, edgecolor="white", linewidth=0.6, zorder=4)
-    ax.axhline(n + 0.2, color=AXIS, linewidth=0.8)
+        ax.plot([lo, hi], [ym + off] * 2, color=c, linewidth=1.8, solid_capstyle="round")
+        ax.scatter([v], [ym + off], s=22, marker=mk, color=c, edgecolor="white", linewidth=0.5, zorder=4)
+    for a in (ax, axb):
+        a.axhline(n + 0.15, color=AXIS, linewidth=0.8)
+        a.grid(axis="y", visible=False)
     ax.axvline(0.90, color=INK2, linewidth=0.9, linestyle=(0, (4, 3)), zorder=1)
-    ax.text(0.902, -0.95, "target 0.90", color=INK2, ha="left", va="bottom")
-    ax.plot([0.80, 0.80], [n + 0.35, n + 2.1], color=INK2, linewidth=0.9, linestyle=(0, (1, 2)))
-    ax.text(0.745, ym, "H1: the marginal macro's upper\nbound had to be below 0.80", color=INK2, ha="right", va="center")
-    ax.set_yticks(list(y) + [ym], [f"{r['statement']} ({r['positives_fold10']})" for r in rows] + ["Macro, 18\n(95% interval)"])
-    ax.set_ylim(n + 2.3, -1.1)
+    ax.text(0.895, -0.75, "target 0.90", color=INK2, ha="right", va="bottom")
+    ax.plot([0.80, 0.80], [n + 0.3, n + 1.9], color=INK2, linewidth=0.9, linestyle=(0, (1, 2)))
+    ax.text(0.79, ym - 0.32, "0.80 bound", color=INK2, ha="right", va="center")
+    ax.set_yticks(list(y) + [ym], [f"{r['statement']}  {STATEMENT_NAMES[r['statement']]} ({r['positives_fold9']})"
+                                   for r in rows] + ["All 18 (macro, 95% interval)"])
+    ax.set_ylim(n + 1.9, -0.9)
     ax.set_xlim(0.40, 1.02)
-    ax.set_xlabel("Fold 10 coverage of positives (§5.1: covered unless the set is {no})")
-    ax.grid(axis="y", visible=False)
-    handles = [Line2D([], [], color=INK, linewidth=1.6, label="Beta 5th percentile (H2's benchmark)")]
-    for rule in ("layer", "probability", "marginal"):
+    ax.set_xlabel("(a) Coverage of the test positives\n(covered unless the set is {no})")
+    # (b) the layer's share of records flagged for each diagnosis
+    flagged = np.array([r["layer.abstention"][0] for r in rows])
+    axb.barh(y, flagged, height=0.55, color=GREEN, alpha=0.75, zorder=3)
+    v, lo, hi = ev["macro"]["layer.abstention.macro"]
+    axb.plot([lo, hi], [ym, ym], color=GREEN, linewidth=1.8, solid_capstyle="round")
+    axb.scatter([v], [ym], s=24, marker="o", color=GREEN, edgecolor="white", linewidth=0.5, zorder=4)
+    axb.set_xlim(0, 1.0)
+    axb.set_xticks([0, 0.5, 1.0], ["0", "0.5", "1"])
+    axb.set_xlabel("(b) Records flagged\nby the layer")
+    axb.tick_params(axis="y", length=0)
+    handles = [Line2D([], [], color=INK, linewidth=1.6, label="Floor (5th percentile)"),
+               Line2D([], [], color=GREEN, marker="o", linestyle="none", markersize=6.5,
+                      markerfacecolor="white", markeredgewidth=1.3, label=RULE_STYLE["layer"][2])]
+    for rule in ("probability", "marginal"):
         c, mk, lab = RULE_STYLE[rule]
-        handles.append(Line2D([], [], color=c, marker=mk, linestyle="none", markersize=6, markeredgecolor="white", label=lab))
-    ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=2, handletextpad=0.4, columnspacing=1.2)
+        handles.append(Line2D([], [], color=c, marker=mk, linestyle="none", markersize=4.5,
+                              markeredgecolor="none", label=lab))
+    axb.legend(handles=handles, loc="lower right", bbox_to_anchor=(1.0, 1.035), ncol=4,
+               handletextpad=0.3, columnspacing=1.2, borderaxespad=0.2)
     below80 = [r["statement"] for r in rows if r["marginal.coverage"][0] < 0.80]
     miss = [r["statement"] for r in rows if r["layer.coverage_yes"][0] < r["fifth_percentile"]]
     mac = ev["macro"]
@@ -301,11 +339,12 @@ def fig8_fold10_coverage(ev, out):
     sent = {rule: 100 * mac[f"{rule}.abstention.macro"][0] for rule in ("layer", "probability", "marginal")}
     marginal30 = next(p for p in ev["curves"]["marginal"] if p["alpha"] == 0.30)
     save(fig, out, "fig8_fold10_coverage",
-         "Fold 10 coverage of the rare positives for each statement (fold 10 positives in brackets), "
-         "under the conformal layer, the probability rule and the marginal rule. Read the blue circles "
-         "against the black ticks: each tick is that statement's Beta 5th percentile, H2's benchmark, and "
+         "(a) Fold 10 coverage of the rare positives for each statement (fold 9 positives in brackets) under "
+         "the conformal layer, the probability rule and the marginal rule; (b) the share of fold 10 records "
+         "the layer flagged for each statement. Read the green rings against the black ticks: each tick is "
+         "that statement's Beta 5th percentile, its floor, and "
          f"no statement fell below its own ({len(miss)} misses; four were allowed). The marginal rule's "
-         f"orange squares fall below 0.80 on {len(below80)} statements, from "
+         f"charcoal squares fall below 0.80 on {len(below80)} statements, from "
          f"{lowest['marginal.coverage'][0]:.4f} ({lowest['statement']}), "
          f"but its macro, {mac['marginal.coverage.macro'][0]:.4f}, has a 95% interval reaching "
          f"{mac['marginal.coverage.macro'][2]:.4f}, so H1's rule (the whole interval below 0.80) was not met. "
@@ -313,10 +352,10 @@ def fig8_fold10_coverage(ev, out):
          f"{sent['layer']:.1f}% and the probability rule {sent['probability']:.1f}%. Set to send about as many "
          f"(α = 0.30, {100 * marginal30['abstention_macro']:.1f}%), the marginal rule covers "
          f"{marginal30['coverage_macro']:.4f} (Figure 10; a reading made after the results). "
-         f"The probability rule's diamonds coincide with the layer's circles on {n - len(diff)} statements and fall "
+         f"The probability rule's diamonds coincide with the layer's rings on {n - len(diff)} statements and fall "
          f"below them on {len(diff)} ({where}); those {len(diff)} account for the whole macro difference, "
          f"{mac['layer.coverage.macro'][0]:.4f} against {mac['probability.coverage.macro'][0]:.4f}. "
-         "A positive counts as covered unless its set is {no} (§5.1); for the layer this equals \"yes\" in "
+         "A positive counts as covered unless its set is {no}; for the layer this equals \"yes\" in "
          "the set on every statement. Intervals are from 1,000 patient resamples.", tight=False)
 
 
@@ -329,7 +368,7 @@ def fig9_abstention_prauc(ev, out):
     rho, p_t = round(ev["H2"]["spearman"]["rho"], 4), round(ev["H2"]["spearman"]["p_t"], 4)
     lo, hi = (round(v, 4) for v in ev["H2"]["rho_interval"])
     fig, ax = plt.subplots(figsize=(FULL, 3.9))
-    ax.scatter(x, y, s=36, color=BLUE, edgecolor="white", linewidth=0.7, zorder=3)
+    ax.scatter(x, y, s=36, color=GREEN, edgecolor="white", linewidth=0.7, zorder=3)
     left = {"LMI": (-5, -1), "INJAL": (-5, -6), "ALMI": (-5, -2), "ANEUR": (-5, 0), "EL": (-5, 3)}
     other = {"DIG": (5, -5), "RVH": (5, -4), "ISCIN": (5, -2), "ISCIL": (5, 2), "ILMI": (5, 3)}
     for s, xi, yi in zip(names, x, y):
@@ -394,7 +433,7 @@ def fig10_risk_coverage(ev, post, out):
                     textcoords="offset points", ha=ha, va=va, color=INK2)
 
     for ax, key, label in ((axes[0], "selective_risk_macro", "Selective risk (macro)"),
-                           (axes[1], "coverage_macro", "Coverage of positives, §5.1 (macro)")):
+                           (axes[1], "coverage_macro", "Coverage of positives (macro)")):
         draw(ax, key)
         ax.set_xlabel("Share decided automatically")
         ax.set_ylabel(label)
@@ -422,7 +461,7 @@ def fig10_risk_coverage(ev, post, out):
                for r, lab in (("layer", "Conformal layer, α varied"),
                               ("band", "Probability band, the same share on every statement"),
                               ("marginal", "Marginal rule, α varied"))]
-    handles += [Line2D([], [], color=AQUA, marker="D", linestyle="none", markersize=5,
+    handles += [Line2D([], [], color=INDIGO, marker="D", linestyle="none", markersize=5,
                        label="H3's comparator, each statement at the layer's rate"),
                 Line2D([], [], marker="o", color=INK, markerfacecolor="none", linestyle="none", markersize=9,
                        label="Frozen rule"),
@@ -473,12 +512,12 @@ def fig11_resplits(ev, out):
     xs = np.arange(kmax)
     observed = np.zeros(kmax)
     observed[:len(hist)] = hist
-    ax.bar(xs, observed, width=0.7, color=BLUE, edgecolor="white", linewidth=0.6,
+    ax.bar(xs, observed, width=0.7, color=GREEN, edgecolor="white", linewidth=0.6,
            label=f"Observed, {hist.sum()} re-splits (mean {np.sum(np.arange(len(hist)) * hist) / hist.sum():.2f})")
-    ax.plot(xs, 100 * dist[:kmax], color=ORANGE, marker="D", markersize=5, linewidth=1.4,
-            label=f"Appendix C's model, exact (mean {mean_model:.2f})")
+    ax.plot(xs, 100 * dist[:kmax], color=INDIGO, marker="D", markersize=5, linewidth=1.4,
+            label=f"Model of a valid layer, exact (mean {mean_model:.2f})")
     ax.axvline(4.5, color=INK2, linewidth=0.9, linestyle=(0, (4, 3)))
-    ax.text(4.6, ax.get_ylim()[1] * 0.97, "k = 4: more than\nfour fails H2", color=INK2, va="top")
+    ax.text(4.6, ax.get_ylim()[1] * 0.97, "at most four\nallowed", color=INK2, va="top")
     ax.set_xticks(xs)
     ax.set_xlabel("Statements below their Beta 5th percentile (misses)")
     ax.set_ylabel("Splits (of 100)")
@@ -487,8 +526,8 @@ def fig11_resplits(ev, out):
     ax.legend(h[::-1], lab[::-1], loc="lower right", bbox_to_anchor=(1.0, 1.0))
     mean_observed = float(np.sum(np.arange(len(hist)) * hist) / hist.sum())
     save(fig, out, "fig11_resplits",
-         "Misses per split over the 100 re-splits of folds 9 and 10 (blue), against the distribution "
-         "Appendix C's model predicts for a valid layer (orange). Compare the two shapes: the re-splits "
+         "Misses per split over the 100 re-splits of folds 9 and 10 (green), against the distribution "
+         "a binomial model predicts for a valid layer (indigo). Compare the two shapes: the re-splits "
          f"give a mean of {mean_observed:.2f} misses and a 95th percentile of {resplits['misses_p95']:.2f}; the model gives "
          f"{mean_model:.2f} and {p95_model}. The model is the one that fixed k = 4, computed here exactly "
          "rather than simulated: each statement's calibration coverage is Beta(n + 1 − l, l) at its fold 9 "
@@ -516,7 +555,7 @@ def fig12_conversion(check, diagnosis, out):
     share = np.array([100 * changed[s][1] / changed[s][0] for s in names])
     over = share > 1.0
     x = np.arange(len(names))
-    ax.bar(x, share, width=0.72, color=[ORANGE if o else BLUE for o in over], edgecolor="white", linewidth=0.6)
+    ax.bar(x, share, width=0.72, color=[GOLD if o else GREEN for o in over], edgecolor="white", linewidth=0.6)
     ax.axhline(1.0, color=INK, linewidth=0.9, linestyle=(0, (4, 3)))
     ax.text(len(names) - 0.5, 1.03, "mark (a): at most 1%", ha="right", va="bottom", color=INK)
     ax.set_xticks(x, names, rotation=60, ha="right", rotation_mode="anchor")
@@ -527,13 +566,13 @@ def fig12_conversion(check, diagnosis, out):
     ax.set_xlim(-0.6, len(names) - 0.4)
     ax.set_ylabel("Sets changed (%)")
     ax.grid(axis="x", visible=False)
-    ax.legend(handles=[Patch(color=ORANGE, label="Over 1%"), Patch(color=BLUE, label="Within 1%")], loc="upper right", ncol=2)
+    ax.legend(handles=[Patch(color=GOLD, label="Over 1%"), Patch(color=GREEN, label="Within 1%")], loc="upper right", ncol=2)
     ax.set_title("(a) PTB-XL folds 9 and 10 through the conversion: answers changed", loc="left")
     ax = fig.add_subplot(gs[1, 0])
     keys = list(METHODS)
     vals = np.array([interior[k] for k in keys])
     yy = np.arange(len(keys))
-    ax.barh(yy, vals, height=0.62, color=[BLUE if k == "C0" else MUTED for k in keys], edgecolor="white")
+    ax.barh(yy, vals, height=0.62, color=[GREEN if k == "C0" else MUTED for k in keys], edgecolor="white")
     for yi, v in zip(yy, vals):
         ax.text(v + 1.5, yi, f"{v:.1f}%", va="center", color=INK2)
     ax.axvline(99.9, color=INK, linewidth=0.9, linestyle=(0, (4, 3)))
@@ -548,7 +587,7 @@ def fig12_conversion(check, diagnosis, out):
     leads = [lead for lead, _ in lag]
     lags = np.array([v for _, v in lag])
     xl = np.arange(len(leads))
-    ax.scatter(xl, lags, s=30, color=BLUE, edgecolor="white", linewidth=0.6, zorder=3)
+    ax.scatter(xl, lags, s=30, color=GREEN, edgecolor="white", linewidth=0.6, zorder=3)
     ax.axhline(0.1, color=INK, linewidth=0.9, linestyle=(0, (4, 3)))
     ax.text(len(leads) - 0.6, 0.0996, "limit 0.1", ha="right", va="top", color=INK)
     ax.set_xticks(xl, leads, rotation=90)
@@ -581,27 +620,27 @@ def fig13_georgia(ev, out):
     abstention = np.array([r["layer"]["flagged_records"] / n_rec for r in rows])
     abstention_cp = np.array([clopper_pearson(r["layer"]["flagged_records"], n_rec) for r in rows])
     for ax, v, ci in ((axes[0], coverage, coverage_cp), (axes[1], abstention, abstention_cp)):
-        ax.hlines(y, ci[:, 0], ci[:, 1], color=BLUE, linewidth=2)
-        ax.scatter(v, y, s=34, color=BLUE, edgecolor="white", linewidth=0.6, zorder=3)
+        ax.hlines(y, ci[:, 0], ci[:, 1], color=GREEN, linewidth=2)
+        ax.scatter(v, y, s=34, color=GREEN, edgecolor="white", linewidth=0.6, zorder=3)
         ax.grid(axis="y", visible=False)
     axes[0].axvline(0.90, color=INK2, linewidth=0.9, linestyle=(0, (4, 3)))
     axes[0].text(0.902, len(rows) - 0.55, "nominal 0.90", color=INK2, va="bottom")
     axes[0].set_xlim(0.70, 1.005)
-    axes[0].set_xlabel("Layer coverage of positives (§5.1)")
+    axes[0].set_xlabel("Layer coverage of positives")
     axes[1].set_xlim(0, 1)
     axes[1].set_xlabel(f"Layer abstention (share of {n_rec:,} records)")
     axes[0].set_yticks(y, labels)
     axes[0].set_ylim(len(rows) - 0.4, -0.6)
     axes[0].set_title("(a)", loc="left")
     axes[1].set_title("(b)", loc="left")
-    fig.text(0.0, 1.0, "Georgia: described, not validated (the conversion check failed)", ha="left",
+    fig.text(0.0, 1.0, "Georgia: the six diagnoses it shares with PTB-XL", ha="left",
              va="bottom", color=INK2, fontweight="bold")
     fig.tight_layout()
     below = [r["statement"] for r in rows if r["layer"]["coverage"] < 0.90]
     high_below = [r["statement"] for r in rows if r["layer"]["coverage_cp"][1] < 0.90]
     save(fig, out, "fig13_georgia",
-         "The frozen system on Georgia, described and not validated: the conversion check failed, so H4 "
-         "is not judged and nothing here is evidence about transfer. (a) The layer's coverage of "
+         "The frozen system on Georgia, described and not validated: the conversion check met only one of its two marks, "
+         "so H4 is not judged and nothing here is evidence about transfer. (a) The layer's coverage of "
          "positives for the six statements that map to Georgia (positives in brackets), with exact "
          "Clopper-Pearson 95% intervals over records. Look at where each interval sits against the "
          f"nominal 0.90: {', '.join(below)} have point estimates below it, and the upper bounds of "
@@ -636,9 +675,9 @@ def fig14_worked_example(results, out):
     xmin, xmax = 1e-7, 1 - 1e-3
     for row, j in enumerate(show):
         lo, hi, s = lower[j], upper[j], scores[pick, j]
-        ax.fill_betweenx([row - 0.3, row + 0.3], xmin, lo, color="#ececea", linewidth=0)
-        ax.fill_betweenx([row - 0.3, row + 0.3], lo, hi, color="#fbe0d5", linewidth=0)
-        ax.fill_betweenx([row - 0.3, row + 0.3], hi, xmax, color="#d7e6f7", linewidth=0)
+        ax.fill_betweenx([row - 0.3, row + 0.3], xmin, lo, color="#eceeed", linewidth=0)
+        ax.fill_betweenx([row - 0.3, row + 0.3], lo, hi, color="#f3e6bd", linewidth=0)
+        ax.fill_betweenx([row - 0.3, row + 0.3], hi, xmax, color="#d2ebe3", linewidth=0)
         ax.plot([lo, lo], [row - 0.3, row + 0.3], color=INK2, linewidth=0.8)
         ax.plot([hi, hi], [row - 0.3, row + 0.3], color=INK2, linewidth=0.8)
         ax.scatter([s], [row], s=70, marker="v", color=INK, zorder=4, clip_on=False)
@@ -659,9 +698,9 @@ def fig14_worked_example(results, out):
     ax.spines["left"].set_visible(False)
     ax.tick_params(axis="y", length=0)
     ax.text(xmin, -0.62, f"PTB-XL record {ecg} (fold 9), four of its 18 statements", ha="left", va="center", color=INK2)
-    ax.legend(handles=[Patch(color="#ececea", label="{no}: below L"),
-                       Patch(color="#fbe0d5", label="{yes, no}: L to U"),
-                       Patch(color="#d7e6f7", label="{yes}: above U")],
+    ax.legend(handles=[Patch(color="#eceeed", label="{no}: below L"),
+                       Patch(color="#f3e6bd", label="{yes, no}: L to U"),
+                       Patch(color="#d2ebe3", label="{yes}: above U")],
               loc="upper left", bbox_to_anchor=(0.0, -0.2), ncol=3, handletextpad=0.4, columnspacing=1.0)
     ax2 = fig.add_axes([0.0, 0.0, 1.0, 0.25])
     ax2.axis("off")
@@ -694,24 +733,25 @@ def fig14_worked_example(results, out):
 
 # the order in which rules were fixed and data were first read
 EVENTS = [
-    ("rule", "Submitted proposal: research questions, H1–H4 with pass marks, k = 4, α levels\n"
+    ("rule", "Research questions, H1 to H4 with their decision rules, k = 4, the two α levels\n"
              "and the 18 statements (chosen from label counts only)"),
-    ("data", "Folds 1–8: four training arms compared, one model selected"),
+    ("data", "Folds 1 to 8: four training arms compared, one model selected"),
     ("rule", "A4's reading rule"),
     ("rule", "Calibration decisions: comparators, seeds, band shape, Platt form"),
     ("data", "Fold 9 opened: layer and comparators calibrated, frozen and hashed"),
-    ("rule", "Reading rule for the band's premise (P34), then read on fold 9's scores"),
+    ("rule", "Reading rule for the comparator band's premise, then its reading on fold 9's scores"),
     ("rule", "Fold 10 evaluation rules: intervals, H2's ρ test, the re-splits"),
-    ("data", "Fold 10 opened once: H1–H3 and A4 read by their rules"),
+    ("data", "Fold 10's 100 Hz signals scored once: H1 to H3 and A4 read by their rules"),
     ("rule", "Transfer rules: H4's measure, the conversion, the conversion check and its marks"),
-    ("data", "PTB-XL 500 Hz files: ×10 control, then the conversion check (failed)"),
-    ("rule", "Diagnosis rules: where to look for a cause, fixes by mechanism only"),
-    ("data", "Diagnosis on fold 9's files: no cause found"),
+    ("data", "PTB-XL 500 Hz files: ×10 control, then the conversion check (one of two marks met)"),
+    ("rule", "Diagnosis rules: where to look for a preprocessing error, fixes by mechanism only"),
+    ("data", "Diagnosis on fold 9's files: no error found to correct"),
     ("rule", "H4 not judged; Georgia to be scored once and only described"),
     ("data", "Georgia opened once and scored"),
     ("rule", "Georgia's descriptive evaluation fixed"),
     ("data", "Georgia's figures computed and described"),
 ]
+BEFORE_REPOSITORY = 2
 
 
 def fig15_rules_order(out):
@@ -719,23 +759,86 @@ def fig15_rules_order(out):
     fig, ax = plt.subplots(figsize=(FULL, 0.36 * n + 0.5))
     ax.axis("off")
     ax.set_xlim(0, 1)
-    ax.set_ylim(n - 0.4, -1.0)
+    ax.set_ylim(n - 0.4, -2.3)
     ax.plot([0.035, 0.035], [0, n - 1], color=AXIS, linewidth=1.2, zorder=1)
     for i, (kind, label) in enumerate(EVENTS):
-        c, mk = (BLUE, "s") if kind == "rule" else (ORANGE, "o")
-        ax.scatter([0.035], [i], s=70, marker=mk, color=c, edgecolor="white", linewidth=0.8, zorder=3)
+        c, mk = (GREEN, "s") if kind == "rule" else (INDIGO, "o")
+        # steps 1 and 2 come before the development repository: drawn hollow, recorded in dated documents written before it
+        early = i < BEFORE_REPOSITORY
+        ax.scatter([0.035], [i], s=70, marker=mk, facecolor="white" if early else c,
+                   edgecolor=c if early else "white", linewidth=1.4 if early else 0.8, zorder=3)
         ax.text(0.07, i, f"{i + 1}.  {label}", va="center", ha="left", color=INK,
                 fontweight="bold" if kind == "data" else "normal")
-    ax.legend(handles=[Line2D([], [], marker="s", color=BLUE, linestyle="none", markersize=7, label="Rule fixed and committed"),
-                       Line2D([], [], marker="o", color=ORANGE, linestyle="none", markersize=7,
-                              label="Data read for the first time (bold)")],
+    ax.legend(handles=[Line2D([], [], marker="s", color=GREEN, linestyle="none", markersize=7, label="Rule fixed and committed"),
+                       Line2D([], [], marker="o", color=INDIGO, linestyle="none", markersize=7,
+                              label="Data read for the first time (bold)"),
+                       Line2D([], [], marker="s", markerfacecolor="white", markeredgecolor=AXIS, linestyle="none",
+                              markersize=7, label="Hollow: before the repository, in dated documents")],
               loc="upper left", bbox_to_anchor=(0.0, 1.02), ncol=2)
     save(fig, out, "fig15_rules_order",
          "The order in which the rules were fixed and the data were opened, from the first step to the "
-         "last. Read down the line: every blue square, a rule committed to the repository, comes before the "
-         "orange circle that first reads the data it governs. Fold 10 and Georgia were each opened once, "
-         "after their rules. Step 1 is the submitted proposal, which comes before the repository; the order "
-         "of every later step is the order of commits in the repository's history, checked step by step.", tight=False)
+         "last. Read down the line: every green square, a rule, comes before the indigo circle that first "
+         "reads the data it governs. Fold 10 and Georgia were each opened once, after their rules. Steps 1 "
+         "and 2 (hollow) come before the development repository began and rest on dated documents "
+         "written before it; the order of every later step is the order of commits in the development "
+         "repository's history, checked step by step.", tight=False)
+
+
+# coverage by sex and age group on fold 10, examined after the test
+
+GROUP_LABELS = {"all": "All", "male": "Men", "female": "Women", "under 60": "Under 60",
+                "60 to 74": "60 to 74", "75 and over": "75 and over"}
+
+
+def fig17_groups(groups, out):
+    # each value to four decimals, as reported
+    table = {rule: {g: {"positives": r["positives"],
+                        "coverage": [round(x, 4) for x in [r["coverage"], *r["coverage_interval"]]],
+                        "sent": [round(x, 4) for x in [r["records_flagged"], *r["records_flagged_interval"]]]}
+                    for g, r in rows.items()}
+             for rule, rows in groups["table"].items()}
+    names = list(GROUP_LABELS)
+    fig, (ax, axb) = plt.subplots(1, 2, figsize=(FULL, 2.05), sharey=True,
+                                  gridspec_kw={"width_ratios": [1.45, 1.0], "wspace": 0.12})
+    fig.subplots_adjust(left=0.17, right=0.975)
+    y = np.arange(len(names))
+    offset = {"layer": -0.16, "marginal": 0.16}
+    style = {"layer": dict(marker="o", s=34, facecolor="white", edgecolor=GREEN, linewidth=1.3),
+             "marginal": dict(marker="s", s=18, color=CHARCOAL, edgecolor="none")}
+    colour = {"layer": GREEN, "marginal": CHARCOAL}
+    for a, key in ((ax, "coverage"), (axb, "sent")):
+        for rule in ("layer", "marginal"):
+            v = np.array([table[rule][g][key] for g in names])
+            a.hlines(y + offset[rule], v[:, 1], v[:, 2], color=colour[rule], linewidth=1.6, zorder=2)
+            a.scatter(v[:, 0], y + offset[rule], zorder=3, **style[rule])
+        for b in (0.5, 2.5):
+            a.axhline(b, color=AXIS, linewidth=0.8)
+        a.grid(axis="y", visible=False)
+    ax.axvline(0.90, color=INK2, linewidth=0.9, linestyle=(0, (4, 3)), zorder=1)
+    ax.text(0.895, -0.55, "target 0.90", color=INK2, ha="right", va="bottom")
+    ax.set_xlim(0.6, 1.005)
+    ax.set_xlabel("(a) Coverage of the rare positives\n(covered unless the set is {no})")
+    axb.set_xlim(0, 1.02)
+    axb.set_xticks([0, 0.5, 1.0], ["0", "0.5", "1"])
+    axb.set_xlabel("(b) Share of records sent to a person")
+    axb.tick_params(axis="y", length=0)
+    ax.set_yticks(y, [f"{GROUP_LABELS[g]} ({table['layer'][g]['positives']})" for g in names])
+    ax.set_ylim(len(names) - 0.45, -0.75)
+    handles = [Line2D([], [], color=GREEN, marker="o", markersize=6, markerfacecolor="white",
+                      markeredgewidth=1.3, label=RULE_STYLE["layer"][2]),
+               Line2D([], [], color=CHARCOAL, marker="s", markersize=4.5, markeredgecolor="none",
+                      label=RULE_STYLE["marginal"][2])]
+    axb.legend(handles=handles, loc="lower right", bbox_to_anchor=(1.0, 1.02), ncol=2,
+               handletextpad=0.3, columnspacing=1.2, borderaxespad=0.2)
+    layer = table["layer"]
+    save(fig, out, "fig17_groups",
+         "Coverage of the rare positives by sex and age group on fold 10 (rare positives in brackets), each "
+         "group's positives of the 18 statements pooled, examined after the test in groups fixed before any "
+         "coverage was computed. (a) Share not answered no; (b) share of the group's records sent to a "
+         f"person on at least one statement. The layer covers {layer['under 60']['coverage'][0]:.3f} under 60 "
+         f"and {layer['75 and over']['coverage'][0]:.3f} at 75 and over; the marginal rule covers less in every "
+         "group and ranks the age groups in the same order. Intervals are 95% patient bootstrap intervals "
+         f"({groups['resamples']:,} resamples).", tight=False)
 
 
 def main():
@@ -767,6 +870,7 @@ def main():
     fig13_georgia(load(results, "georgia_results.json"), out)
     fig14_worked_example(results, out)
     fig15_rules_order(out)
+    fig17_groups(load(results, "groups.json"), out)
     lines = ["# Captions", ""] + [line for name, text in CAPTIONS.items() for line in (f"{name}. {text}", "")]
     (out / "captions.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
 

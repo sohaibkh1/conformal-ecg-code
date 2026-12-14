@@ -1,3 +1,5 @@
+# training follows the PTB-XL benchmark's code (github.com/helme/ecg_ptbxl_benchmarking, commit cdbf4e66) and
+# fastai 1.0.61, which it pins: the standardisation, the random crops, the batches, AdamW and the one cycle schedule
 import os
 # deterministic GPU arithmetic needs this before CUDA starts
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
