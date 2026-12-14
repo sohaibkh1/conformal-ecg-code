@@ -226,3 +226,32 @@ SET_NAMES = {"empty": conformal.EMPTY, "yes": conformal.YES, "no": conformal.NO,
 def set_counts(sets, y):
     """For each statement, how many of its positives got each kind of set."""
     return {name: ((sets == code) & y).sum(0) for name, code in SET_NAMES.items()}
+
+
+# further checks on folds 9 and 10 and on Georgia's scores
+
+def rank_fractions(s9, y9, s10, y10):
+    """Where each fold 10 positive falls among its statement's fold 9 positives, as a mid rank fraction."""
+    out = []
+    for j in range(y9.shape[1]):
+        reference = np.sort(s9[y9[:, j], j])
+        for v in s10[y10[:, j], j]:
+            low, high = np.searchsorted(reference, v, "left"), np.searchsorted(reference, v, "right")
+            out.append(((low + high) / 2 + 0.5) / (len(reference) + 1))
+    return np.array(out)
+
+
+def abstention_without_lowest(thresholds, s9, y9, single):
+    """Abstention on fold 9 with each threshold set by its lowest positive moved to the second lowest."""
+    lower, upper = 1.0 - thresholds.q_pos, thresholds.q_neg
+    out = []
+    for j in range(s9.shape[1]):
+        edge = np.sort(s9[y9[:, j], j])[1] if single[j] else lower[j]
+        out.append(float(((s9[:, j] >= edge) & (s9[:, j] <= upper[j])).mean()))
+    return np.array(out)
+
+
+def identical_rows(scores):
+    """Each record's group of exactly equal score rows, and the size of each group."""
+    _, group, size = np.unique(scores, axis=0, return_inverse=True, return_counts=True)
+    return group.ravel(), size

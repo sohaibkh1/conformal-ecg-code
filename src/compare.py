@@ -424,3 +424,34 @@ def per_split_mcc(oof_dir, pair):
                                          for j in range(len(cols))])))
         out[a] = {"mean_of_splits": float(np.mean(values)), "per_split": values}
     return out
+
+
+# where each threshold sits in the gap between the inner score it was set on and the next lower one
+CUT_PLACEMENTS = ("at the score", "just above the lower score", "halfway")
+
+
+def cut_placements(oof_dir, pair):
+    """Macro MCC on the pooled outer pairs with each threshold placed three ways in its gap."""
+    out = {}
+    for a in pair:
+        files = load_arm(oof_dir, a)
+        cols, _ = target_columns(files)
+        predicted, labels = {p: [] for p in CUT_PLACEMENTS}, []
+        for f in files:
+            inner, outer = f["role"] == "inner", f["role"] == "outer"
+            t, lower = [], []
+            for c in cols:
+                x = f["scores"][inner, c].astype(np.float64)
+                t.append(comparators.mcc_threshold(x, f["labels"][inner, c]))
+                below = x[x < t[-1]]
+                lower.append(below.max() if len(below) else -np.inf)
+            t, lower = np.array(t), np.array(lower)
+            s = f["scores"][outer][:, cols].astype(np.float64)
+            predicted["at the score"].append(s >= t)
+            predicted["just above the lower score"].append(s > lower)
+            predicted["halfway"].append(s >= np.where(np.isfinite(lower), (t + lower) / 2, t))
+            labels.append(f["labels"][outer][:, cols])
+        y = np.concatenate(labels)
+        out[a] = {p: float(np.mean([matthews_corrcoef(y[:, j], np.concatenate(v)[:, j].astype(np.int8))
+                                    for j in range(len(cols))])) for p, v in predicted.items()}
+    return out

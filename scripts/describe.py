@@ -14,8 +14,6 @@ GEORGIA_SIX = ("LAO/LAE", "ISCIN", "LPFB", "ISCLA", "RVH", "LNGQT")
 SIX_SEED = 20261117
 SIX_RESAMPLES = 1000
 MIN_POSITIVES_SHOWN = 10
-# PTB-XL's likelihoods below 80, at which a statement is listed as less than certain
-LOW_LIKELIHOOD = (15, 35, 50)
 NEGATIVE_LEVEL = 0.01
 
 
@@ -47,13 +45,7 @@ def describe_data(data_dir, targets):
                                              "patients": int(kept.patient_id[training].nunique())},
             "georgia_six_positives": {s: int(labels[s].sum()) for s in GEORGIA_SIX},
             "prevalence_targets": {s: float(labels[s].mean()) for s in targets},
-            "fold9_positives_low_likelihood": low_likelihood(kept[kept.strat_fold == 9], targets)}
-
-
-def low_likelihood(records, targets):
-    """Fold 9's positives of the 18, and how many PTB-XL lists at a likelihood of 15, 35 or 50."""
-    pairs = [codes[s] for codes in records.scp_codes for s in targets if s in codes]
-    return {"positives": len(pairs), "listed_low": sum(v in LOW_LIKELIHOOD for v in pairs)}
+            "fold9_positives_low_likelihood": data.low_likelihood(kept[kept.strat_fold == 9], targets)}
 
 
 def exact_interval(k, n, level=0.95):

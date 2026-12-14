@@ -10,12 +10,12 @@ records. The same frozen model and rules are then applied to the Georgia dataset
 
 | Path | Contents |
 |---|---|
-| `src/data.py` | PTB-XL metadata, the 44 statements, selection of the 18 rare statements |
+| `src/data.py` | PTB-XL metadata, the 44 statements, selection of the 18 rare statements, the likelihood each label is listed with |
 | `src/signals.py` | reading the 100 Hz records into one cached array |
 | `src/model.py` | the networks (resnet1d_wang, used; xresnet1d101, compared for speed), ported from the PTB-XL benchmark's code, and scoring |
 | `src/train.py` | training as the benchmark and fastai do it, the baseline fit and the hyperparameter search |
 | `src/arms.py` | the four training arms and the nested cross validation over folds 1 to 8 |
-| `src/compare.py` | the comparison of the four arms |
+| `src/compare.py` | the comparison of the four arms, and the MCC margin under other placements of each threshold |
 | `src/conformal.py` | the class conditional conformal layer |
 | `src/comparators.py` | marginal conformal prediction and the probability rule |
 | `src/evaluate.py` | coverage, abstention, selective risk, PR-AUC, MCC, Brier, bootstrap, Spearman, re-splits, the band premise and the further analyses |
@@ -23,7 +23,7 @@ records. The same frozen model and rules are then applied to the Georgia dataset
 | `src/resample.py` | reading 500 Hz records and converting them to 100 Hz |
 | `src/diagnosis.py` | why the conversion check met only one of its two marks: headers, downsampling methods, gain and lag |
 | `src/georgia.py` | Georgia records, labels and figures |
-| `src/posthoc.py` | analyses made after the results: the rules at the layer's workload; other band shapes; pooled counts; the conversion's 1.25 ms offset; coverage by sex and age; the set each rare positive gets |
+| `src/posthoc.py` | analyses made after the results: the rules at the layer's workload; other band shapes; pooled counts; the conversion's 1.25 ms offset; coverage by sex and age; the set each rare positive gets; fold 10's positives ranked among fold 9's; thresholds set by one positive; repeated score rows |
 | `src/other_methods.py` | three methods from other papers, run on the saved scores after the results: clustered calibration, interpolated thresholds and an exact binomial bound |
 | `scripts/` | one script per pipeline step, with Slurm job files for the GPU steps, and the figures |
 | `notebooks/` | five notebooks that walk through the stages |
@@ -88,7 +88,8 @@ the training steps take `--allow-cpu` for a short test on the CPU.
 | 21 | `python -m scripts.marginal_sets` | `results/marginal_sets.json` |
 | 22 | `python -m scripts.arm_differences` | `results/arm_differences.json` |
 | 23 | `python -m scripts.describe --data-dir <ptbxl>` | `results/description.json` |
-| 24 | `python -m scripts.figures --cache-dir <cache>` | the 16 figures and their captions, in `figures/` |
+| 24 | `python -m scripts.posthoc_checks --data-dir <ptbxl>` | `results/posthoc_checks.json` |
+| 25 | `python -m scripts.figures --cache-dir <cache>` | the 16 figures and their captions, in `figures/` |
 
 Also from the laptop: `python -m scripts.validate_conformal` checks the layer's coverage on synthetic data,
 `python -m tests.test_comparators` tests the comparators, and `scripts/band_simulation.py` and
@@ -99,10 +100,11 @@ Also from the laptop: `python -m scripts.validate_conformal` checks the layer's 
 Fold 10 and Georgia were each scored once, after the rules were fitted on fold 9. Steps 9 and 15 show how
 those scores were made.
 
-Steps 17 to 23 were added after the fold 10 and conversion results were known. They describe and judge
+Steps 17 to 24 were added after the fold 10 and conversion results were known. They describe and judge
 nothing. Step 18 reads fold 9 only and runs the model on the CPU, comparing each version of the input with
-the 100 Hz files scored on the same machine; it takes about six minutes. Steps 19 and 23 read PTB-XL's
-metadata, for each record's sex and age and for the counts the report quotes. Step 20 takes about two minutes
+the 100 Hz files scored on the same machine; it takes about six minutes. Steps 19, 23 and 24 read PTB-XL's
+metadata, for each record's sex and age, for the counts the report quotes and for the likelihood each label
+is listed with. Step 20 takes about two minutes
 and step 22 about twenty minutes.
 
 ## Where the results come from
@@ -127,6 +129,7 @@ Every table and figure in the report is computed from the files in `results/`.
 | After the results: the sets the marginal rule gives the rare positives | `marginal_sets.json` | |
 | Each arm against the unweighted arm, pooled and split by split | `arm_differences.json` | |
 | Counts, network sizes, AUROC over the 44, Platt slopes, the layer's grid, fold 10 over Georgia's six, prevalence ratios | `description.json` | |
+| After the results: fold 10's positives among fold 9's, thresholds set by one positive, rho without LPFB and ISCAS, likelihoods of the missed positives, Georgia's repeated scores, the conversion on fold 10 alone, the selection's MCC margins | `posthoc_checks.json` | |
 
 The conversion check did not pass, so the transfer hypothesis (H4) is not judged. The Georgia figures are
 described, not validated.

@@ -12,6 +12,8 @@ MIN_POSITIVES = 9
 MAX_RECORDS = 500
 CALIBRATION_FOLD = 9
 TEST_FOLD = 10
+# PTB-XL's likelihoods below 80, at which a statement is listed as less than certain
+LOW_LIKELIHOOD = (15, 35, 50)
 
 
 def find_release(data_dir):
@@ -62,6 +64,12 @@ def select_targets(labels, folds):
             chosen.append((name, total, n_cal, n_test))
     chosen.sort(key=lambda row: -row[1])
     return chosen
+
+
+def low_likelihood(records, targets):
+    """The targets' positives among these records, and how many PTB-XL lists at a likelihood of 15, 35 or 50."""
+    pairs = [codes[s] for codes in records.scp_codes for s in targets if s in codes]
+    return {"positives": len(pairs), "listed_low": sum(v in LOW_LIKELIHOOD for v in pairs)}
 
 
 def fifth_percentile(n_calibration, alpha=ALPHA_POSITIVE):

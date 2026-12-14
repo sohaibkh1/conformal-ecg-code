@@ -1,0 +1,137 @@
+{
+ "exchangeability": {
+  "positives": 366,
+  "mean_rank_fraction": 0.5162579164520493,
+  "share_below_0.1": 0.08196721311475409,
+  "ks_p": 0.09825943546928351
+ },
+ "fold9": {
+  "automatic_yes": 501,
+  "automatic_yes_right": 141,
+  "share_right": 0.281437125748503,
+  "single_positive": {
+   "DIG": {
+    "abstention": 0.271668219944082,
+    "without_lowest": 0.2506989748369059
+   },
+   "ISCIL": {
+    "abstention": 0.2385834109972041,
+    "without_lowest": 0.2022367194780988
+   },
+   "LPFB": {
+    "abstention": 0.8308480894687791,
+    "without_lowest": 0.15470643056849953
+   },
+   "ISCAS": {
+    "abstention": 0.8690587138863001,
+    "without_lowest": 0.14911463187325255
+   },
+   "INJAL": {
+    "abstention": 0.14818266542404473,
+    "without_lowest": 0.1342031686859273
+   },
+   "ISCLA": {
+    "abstention": 0.44920782851817337,
+    "without_lowest": 0.35834109972041006
+   },
+   "RVH": {
+    "abstention": 0.1533084808946878,
+    "without_lowest": 0.025629077353215284
+   },
+   "LNGQT": {
+    "abstention": 0.42917054986020503,
+    "without_lowest": 0.4049394221808015
+   },
+   "ANEUR": {
+    "abstention": 0.18452935694315004,
+    "without_lowest": 0.0945945945945946
+   },
+   "RAO/RAE": {
+    "abstention": 0.0787511649580615,
+    "without_lowest": 0.005125815470643057
+   },
+   "EL": {
+    "abstention": 0.2847157502329916,
+    "without_lowest": 0.195712954333644
+   }
+  },
+  "mean_abstention": [
+   0.2898933416174796,
+   0.18085326706016358
+  ]
+ },
+ "rho": {
+  "all": -0.40350877192982454,
+  "without": -0.6470588235294118,
+  "left_out": [
+   "LPFB",
+   "ISCAS"
+  ]
+ },
+ "fold10_likelihood": {
+  "positives": 366,
+  "listed_low": 133,
+  "missed": 27,
+  "missed_listed_low": 15
+ },
+ "georgia_repeated_scores": {
+  "records": 10286,
+  "distinct": 10195,
+  "groups": 89,
+  "pairs": 87,
+  "triples": 2,
+  "records_in_groups": 180,
+  "surplus": 91,
+  "surplus_share": 0.008846976472875754,
+  "labels_agree": 89,
+  "coverage_six": {
+   "all": 0.9024007621341897,
+   "one_per_group": 0.9056693359488938
+  }
+ },
+ "conversion_fold10": {
+  "sets_changed": 399,
+  "pairs": 38844,
+  "six": {
+   "coverage_100hz": 0.9550865800865801,
+   "coverage_500hz": 0.9511183261183261,
+   "coverage": [
+    -0.003968253968253954,
+    -0.01388888888888884,
+    0.0
+   ],
+   "selective_risk": [
+    0.0009350697154257223,
+    -0.0001497279568577173,
+    0.002058866795685644
+   ],
+   "abstention": [
+    0.0018535681186283015,
+    -7.755635479552437e-05,
+    0.0037791583471872545
+   ]
+  },
+  "seed": 20261117,
+  "resamples": 1000
+ },
+ "mcc_margins": {
+  "placements": {
+   "unweighted": {
+    "at the score": 0.292834842244279,
+    "just above the lower score": 0.2970006053244659,
+    "halfway": 0.2949669913214818
+   },
+   "oversampling": {
+    "at the score": 0.2896756097530651,
+    "just above the lower score": 0.29517516258019233,
+    "halfway": 0.2926419613212645
+   }
+  },
+  "margin": {
+   "at the score": 0.0031592324912139147,
+   "just above the lower score": 0.0018254427442735977,
+   "halfway": 0.0023250300002172763
+  },
+  "mean_of_splits": 0.00761666750574741
+ }
+}
