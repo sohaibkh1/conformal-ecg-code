@@ -27,10 +27,11 @@ records. The same frozen model and rules are then applied to the Georgia dataset
 | `src/other_methods.py` | three methods from other papers, run on the saved scores after the results: clustered calibration, interpolated thresholds and an exact binomial bound |
 | `scripts/` | one script per pipeline step, with Slurm job files for the GPU steps, and the figures |
 | `notebooks/` | five notebooks that walk through the stages |
-| `tests/` | tests of the comparators on synthetic data |
+| `tests/` | tests of the comparators on synthetic data, and of the core: the conformal rank and thresholds, the set codes, the target rule, the patient draw and the header reader |
 | `extra/` | checks of the computing set up only: GPU timing, stopping and continuing a fit, the shared sampler seed, the cluster environment. No reported result comes from this folder |
 | `reference/` | the PhysioNet Challenge 2021 code tables, used to map the statements to Georgia |
 | `results/` | trained weights, saved scores, fitted rules and result files |
+| `figures/` | the 16 figures as PDF and PNG, with their captions, as step 25 draws them |
 
 ## Install
 
@@ -96,10 +97,11 @@ start on the CPU to check the code runs, but a full step needs a GPU.
 | 22 | `python -m scripts.arm_differences` | `results/arm_differences.json` |
 | 23 | `python -m scripts.describe --data-dir <ptbxl>` | `results/description.json` |
 | 24 | `python -m scripts.posthoc_checks --data-dir <ptbxl>` | `results/posthoc_checks.json` |
-| 25 | `python -m scripts.figures --cache-dir <cache>` | the 16 figures and their captions, in `figures/` |
+| 25 | `python -m scripts.figures --cache-dir <cache>` | the 16 figures and their captions, in `figures/` (already there) |
 
 Also from the laptop: `python -m scripts.validate_conformal` checks the layer's coverage on synthetic data,
-`python -m tests.test_comparators` tests the comparators, and `scripts/band_simulation.py` and
+`python -m tests.test_comparators` tests the comparators, `python -m tests.test_core` tests the core (it also
+runs under pytest), and `scripts/band_simulation.py` and
 `scripts/downsampling_simulation.py` are two small simulations. The Slurm files assume the cache in
 `~/ptbxl_cache`, the PTB-XL 500 Hz files in `~/ptbxl500`, Georgia in `~/georgia_data` and the environment in
 `~/ecg-env`. A stopped GPU job continues from its last finished epoch when it is submitted again.
@@ -129,7 +131,8 @@ the first (`results/fold10_results.json`, keys `H1` and `macro`).
 
 ## Where the results come from
 
-Every table and figure in the report is computed from the files in `results/`.
+Every table and figure in the report is computed from the files in `results/`; the figures are also in
+`figures/`.
 
 | Report content | File | Notebook |
 |---|---|---|
@@ -170,6 +173,21 @@ differing in the last digit from floating point rounding.
 The figures use the Segoe UI font where it is installed, as on the Windows laptop that drew the report's
 figures. Elsewhere matplotlib falls back to DejaVu Sans, so the figures hold the same content in another
 typeface.
+
+## Hardware and run times
+
+The GPU steps ran on the university's cluster (ISCA), each on one slice of an NVIDIA A100 80GB PCIe card
+(MIG 1g.10gb), with CUDA 12.1 and cuDNN 8.9.2. Run times from the job records:
+
+| Step | Run time |
+|---|---|
+| 4 | 41 to 45 minutes for each of the 16 studies, which ran side by side |
+| 6 | 25 minutes for the 12 fits |
+| 7 | 54 minutes for the 20 trials |
+| 8 | about 2 minutes |
+| 3, 9, 12, 15 | not recorded |
+
+The laptop steps ran on a Windows laptop's CPU; the times given above for steps 18, 20 and 22 are from it.
 
 ## Sources
 

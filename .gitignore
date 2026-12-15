@@ -4,5 +4,4 @@ __pycache__/
 data/
 cache/
 ecg-env/
-figures/
 timing.json
