@@ -42,6 +42,8 @@ source ecg-env/bin/activate
 pip install -r requirements.txt
 ```
 
+On Windows the second line is `ecg-env\Scripts\activate`.
+
 The GPU steps were run with torch 2.3.0 (CUDA 12.1), numpy 1.26.2, scipy 1.11.4, scikit-learn 1.9.1,
 pandas 2.1.3 and optuna 4.9.0. `requirements.txt` pins the versions the laptop steps, the notebooks and the
 figures were run with, on Python 3.11.0.
@@ -57,11 +59,16 @@ No raw data is in this repository. Both datasets are public.
 
 The notebooks and scripts that only read saved scores need neither download.
 
+The 18 rare statements are those with at most 500 records and at least nine positives in fold 9, the
+calibration fold (`src/data.py`). The rule also asks for nine positives in fold 10 so that each can be judged
+there; without that clause the same 18 are chosen.
+
 ## Run order
 
 Run every command from the repository root. Steps marked GPU need a GPU and the raw data; their outputs are
-already in `results/`. The others run on a laptop from `results/`. A GPU step stops when no GPU is found;
-the training steps take `--allow-cpu` for a short test on the CPU.
+already in `results/`. Steps 1, 2, 14, 18, 19 and 23 to 25 run on a laptop but read the raw data or the cache.
+The rest run on a laptop from `results/` alone. A GPU step stops when no GPU is found; `--allow-cpu` lets it
+start on the CPU to check the code runs, but a full step needs a GPU.
 
 | Step | Command | Output |
 |---|---|---|
@@ -97,8 +104,14 @@ Also from the laptop: `python -m scripts.validate_conformal` checks the layer's 
 `~/ptbxl_cache`, the PTB-XL 500 Hz files in `~/ptbxl500`, Georgia in `~/georgia_data` and the environment in
 `~/ecg-env`. A stopped GPU job continues from its last finished epoch when it is submitted again.
 
-Fold 10 and Georgia were each scored once, after the rules were fitted on fold 9. Steps 9 and 15 show how
-those scores were made.
+Steps 5 and 6 depend on each other. Step 5 ranks the arms first, before `results/arms/seeds.json` exists, and
+leaves out the seed spread; step 6 refits the top two arms with other seeds; step 5 is then run again to add the
+spread. `results/arms/trials.json` gathers each trial's `result.pt` from the run folders of steps 4 and 7: its
+settings, best inner PR-AUC, best epoch and history.
+
+Fold 10's 100 Hz records and Georgia were each scored once, after the rules were fitted on fold 9. Steps 9
+and 15 show how. H1 to H3 and A4 were judged once on those scores; the re-splits, the curves and steps 17 to 24
+reuse the saved scores, and the conversion check scores fold 10's 500 Hz files.
 
 Steps 17 to 24 were added after the fold 10 and conversion results were known. They describe and judge
 nothing. Step 18 reads fold 9 only and runs the model on the CPU, comparing each version of the input with
@@ -106,6 +119,13 @@ the 100 Hz files scored on the same machine; it takes about six minutes. Steps 1
 metadata, for each record's sex and age, for the counts the report quotes and for the likelihood each label
 is listed with. Step 20 takes about two minutes
 and step 22 about twenty minutes.
+
+## What counts as covered
+
+A rare positive counts as covered unless its set is {no}: an automatic yes, a referral {yes, no} and an empty
+set all count. H1, H3 and A4 use this measure; H2 uses "yes in the set", the usual conformal coverage. The two
+agree for the layer (0.9350 on fold 10). For the marginal rule they are 0.8028 and 0.0032, and H1's verdict uses
+the first (`results/fold10_results.json`, keys `H1` and `macro`).
 
 ## Where the results come from
 
@@ -144,7 +164,7 @@ different GPU and its prediction files were not kept; it gave a fold 8 macro AUR
 statements, and this rerun gives 0.9482. Training on a different card does not repeat to the last digit.
 
 Seeds are fixed, so the bootstrap, permutation and re-split draws repeat exactly. The result files were written
-on the cluster. Another machine gives the same figures to about 15 significant digits, with a few values
+on the cluster. Another machine gives the same figures to about 12 significant digits, with a few values
 differing in the last digit from floating point rounding.
 
 The figures use the Segoe UI font where it is installed, as on the Windows laptop that drew the report's
@@ -161,6 +181,12 @@ typeface.
   guarantee El Allam and Hamlich give.
 - `reference/` holds the PhysioNet Challenge 2021 code tables.
 - Data: PTB-XL 1.0.3 (Wagner et al. 2020) and the Georgia set of the PhysioNet/CinC Challenge 2021.
+
+## Licences
+
+The code is under the GNU General Public License v3.0 (`LICENSE`), the licence of the PTB-XL benchmark code it
+ports. PTB-XL 1.0.3 and the Challenge 2021 data are under the Creative Commons Attribution 4.0 International
+licence. `results/` holds scores, labels and record ids derived from them, and no signals.
 
 ## Use of AI
 

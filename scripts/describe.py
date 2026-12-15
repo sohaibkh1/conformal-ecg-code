@@ -10,7 +10,7 @@ from sklearn.metrics import roc_auc_score
 from src import conformal, data, evaluate, georgia, model, posthoc
 
 GEORGIA_SIX = ("LAO/LAE", "ISCIN", "LPFB", "ISCLA", "RVH", "LNGQT")
-# the review's own patient bootstrap for fold 10's coverage over the six; a draw with no positive is skipped
+# a patient bootstrap of fold 10's coverage over the six; a draw with no positive is skipped
 SIX_SEED = 20261117
 SIX_RESAMPLES = 1000
 MIN_POSITIVES_SHOWN = 10
@@ -100,7 +100,7 @@ def main():
                                                                      s10)).any(axis=1).mean())}
         for a, b in evaluate.ALPHA_GRID]
 
-    # fold 10's coverage over the six statements Georgia shares, with the review's patient bootstrap
+    # fold 10's coverage over the six statements Georgia shares, with a patient bootstrap
     six = [names.index(n) for n in GEORGIA_SIX]
     sets6, y6 = conformal.apply(layer, s10)[:, six], y10[:, six]
     order, starts, counts = evaluate.patient_rows(patient10)

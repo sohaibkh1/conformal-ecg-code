@@ -10,7 +10,7 @@ from src import compare, conformal, data, evaluate, georgia, posthoc
 
 # the two statements whose positive thresholds sit on a calibration score near zero
 NEAR_ZERO = ("LPFB", "ISCAS")
-# the review's patient bootstrap of fold 10, as in describe.py; a draw with no positive among the six is skipped
+# the patient bootstrap of fold 10 that describe.py uses; a draw with no positive among the six is skipped
 SIX_SEED = 20261117
 SIX_RESAMPLES = 1000
 MCC_PAIR = ("unweighted", "oversampling")
@@ -93,7 +93,7 @@ def main():
                          "one_per_group": float(posthoc.macro(sets_g[first], y_g[first])[0])}}
 
     # the conversion alone on fold 10: the same records scored from the 100 Hz files and from the converted
-    # 500 Hz files, paired on the review's patient draws
+    # 500 Hz files, paired on the same patient draws as describe.py
     with np.load(results / "scores500.npz") as z:
         row = {int(e): i for i, e in enumerate(z["ecg_id"])}
         s500 = z["scores"][[row[int(e)] for e in ecg10]][:, columns].astype(np.float64)

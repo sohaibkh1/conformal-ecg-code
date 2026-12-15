@@ -15,7 +15,7 @@ def main():
     parser.add_argument("--cache-dir", required=True)
     parser.add_argument("--run-dir", required=True)
     parser.add_argument("--results", default="results")
-    parser.add_argument("--allow-cpu", action="store_true", help="a short test on the CPU")
+    parser.add_argument("--allow-cpu", action="store_true", help="start on the CPU, to check the code runs")
     args = parser.parse_args()
     folder = Path(args.results) / "arms"
     device = model.gpu_device(args.allow_cpu)

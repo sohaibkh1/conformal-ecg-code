@@ -71,7 +71,7 @@ def main():
     parser.add_argument("--determinism", default="off", choices=["off", "on", "both"])
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--out", default="timing.json")
-    parser.add_argument("--allow-cpu", action="store_true", help="a short test on the CPU")
+    parser.add_argument("--allow-cpu", action="store_true", help="start on the CPU, to check the code runs")
     args = parser.parse_args()
     device = model.gpu_device(args.allow_cpu)
     cache = signals.load_cache(args.cache_dir)

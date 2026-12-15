@@ -150,7 +150,7 @@ def gpu_device(allow_cpu=None):
         return torch.device("cuda")
     if allow_cpu:
         return torch.device("cpu")
-    hint = "" if allow_cpu is None else ", or pass --allow-cpu for a short test"
+    hint = "" if allow_cpu is None else ", or pass --allow-cpu to check the code runs on the CPU"
     sys.exit(f"no GPU found: submit the job script to the cluster{hint}")
 
 

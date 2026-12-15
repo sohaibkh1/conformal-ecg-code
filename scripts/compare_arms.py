@@ -24,12 +24,15 @@ def main():
     overlap = {f"S{s}": compare.search_overlap({a: [t for t in trials if t["arm"] == a and t["split"] == s]
                                                  for a in arms.ARMS}) for s in arms.SPLITS}
     off_settings = compare.off_setting_pairs(trials)
-    seeds = json.loads((folder / "seeds.json").read_text())
-    pair = seeds["pair"]
-    spread = compare.seed_spread(
-        {a: [f["outer_pr_auc"] for f in seeds["fits"][a] if f["seed"] > 0] for a in pair},
-        ranking["pooled"][pair[0]]["macro_pr_auc"] - ranking["pooled"][pair[1]]["macro_pr_auc"],
-        ranking["per_split_outer"][pair[0]]["S1"] - ranking["per_split_outer"][pair[1]]["S1"])
+    # step 6 reads this file's ranking, so the first run comes before seeds.json and has no seed spread
+    spread = None
+    if (folder / "seeds.json").exists():
+        seeds = json.loads((folder / "seeds.json").read_text())
+        pair = seeds["pair"]
+        spread = compare.seed_spread(
+            {a: [f["outer_pr_auc"] for f in seeds["fits"][a] if f["seed"] > 0] for a in pair},
+            ranking["pooled"][pair[0]]["macro_pr_auc"] - ranking["pooled"][pair[1]]["macro_pr_auc"],
+            ranking["per_split_outer"][pair[0]]["S1"] - ranking["per_split_outer"][pair[1]]["S1"])
 
     out = {"ranking": ranking, "bootstrap": bootstrap, "mcc": mcc, "layer_on_arms": layer,
            "coverage_check": coverage, "pooling": pooling, "search_overlap": overlap,
@@ -47,7 +50,8 @@ def main():
     print(f"coverage check mean u {coverage['mean_u']:.4f}, in band {coverage['in_band']}")
     print(f"pooling: {pooling['with_clamped']['reading']}; {pooling['without_clamped']['reading']} "
           f"without clamped statements")
-    print(f"seed range {spread['larger_range']:.4f}: {spread['reading']}")
+    if spread:
+        print(f"seed range {spread['larger_range']:.4f}: {spread['reading']}")
 
 
 if __name__ == "__main__":

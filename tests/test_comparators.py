@@ -1,3 +1,5 @@
+import math
+import sys
 import tempfile
 import warnings
 from pathlib import Path
@@ -101,14 +103,15 @@ def marginal_coverage(rng):
     worst = 0.0
     for n in range(9, 48):
         cov = draw_coverage(rng, n, draws, lambda s, y: C.marginal_fit(s, y, names))
-        worst = max(worst, abs(cov - conformal.conformal_rank(n, 0.10) / (n + 1)))
+        # the expected coverage in plain floats, independent of conformal_rank
+        worst = max(worst, abs(cov - math.ceil((n + 1) * 0.9) / (n + 1)))
     mark("marginal coverage, n 9 to 47", worst <= 0.005, f"worst |diff| {worst:.5f}")
 
     def one_rank_low(s, y):
         k = conformal.conformal_rank(s.shape[0], 0.10) - 1
         q = np.partition(np.where(y, 1.0 - s, s), k - 1, axis=0)[k - 1]
         return conformal.Thresholds(names, q, q.copy(), None, None, None, None, 0.1, 0.1)
-    gaps = [abs(draw_coverage(rng, n, draws, one_rank_low) - conformal.conformal_rank(n, 0.10) / (n + 1))
+    gaps = [abs(draw_coverage(rng, n, draws, one_rank_low) - math.ceil((n + 1) * 0.9) / (n + 1))
             for n in (9, 19, 47)]
     mark("one rank too low misses the coverage", all(g > 0.005 for g in gaps), "|diff| " + ", ".join(f"{g:.5f}" for g in gaps))
 
@@ -251,6 +254,8 @@ def main():
     band_hand_case()
     band_brute_force(rng)
     print(f"{sum(RESULTS)} of {len(RESULTS)} passed")
+    # a failed check fails the run
+    sys.exit(0 if all(RESULTS) else 1)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 import math
+import sys
 
 import numpy as np
 from scipy.stats import beta
@@ -184,6 +185,8 @@ def main():
     bad_inputs()
     failed = sum(not v for v in results.values())
     print(f"\n{len(results) - failed} of {len(results)} checks passed")
+    # a failed check fails the run
+    sys.exit(1 if failed else 0)
 
 
 if __name__ == "__main__":

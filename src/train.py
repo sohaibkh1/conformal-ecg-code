@@ -272,7 +272,7 @@ def main():
     parser.add_argument("--arch", default="resnet1d_wang", choices=sorted(model.ARCHITECTURES))
     parser.add_argument("--out", default="results/model.pt")
     parser.add_argument("--run-dir", help="folder for checkpoints, so a stopped job can continue")
-    parser.add_argument("--allow-cpu", action="store_true", help="a short test on the CPU")
+    parser.add_argument("--allow-cpu", action="store_true", help="start on the CPU, to check the code runs")
     args = parser.parse_args()
     device = model.gpu_device(args.allow_cpu)
     cache = signals.load_cache(args.cache_dir)
